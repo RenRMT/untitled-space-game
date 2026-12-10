@@ -89,7 +89,7 @@ const World = (() => {
         rocks -= 1;
         const rr = 6 + r() * 5, y = a.y + (c.y - a.y) * (0.25 + r() * 0.5);
         const types = ['stony', 'carbon', 'metal'];
-        w.rocks.push({ id: ids++, x0: (r() * 2 - 1) * HALF, y, vx: (r() < 0.5 ? -1 : 1) * (35 + r() * 40 + lap * 10), r: rr, gap: n, art: { type: types[Math.floor(r() * 3)], r: rr, seed: Math.floor(r() * 9973) } });
+        w.rocks.push({ id: ids++, x0: (r() * 2 - 1) * HALF, y, vx: (r() < 0.5 ? -1 : 1) * (30 + r() * 30 + lap * 12), r: rr, gap: n, art: { type: types[Math.floor(r() * 3)], r: rr, seed: Math.floor(r() * 9973) } });
       }
     }
 

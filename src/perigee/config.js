@@ -46,7 +46,7 @@ const Config = (() => {
     {
       id: 'belt', label: 'The belt', bodies: 12, sky: '#120c0a',
       kinds: [['asteroid:stony', 3], ['asteroid:metal', 2], ['asteroid:carbon', 2], ['moon:dark', 1]],
-      r: [12, 18], gap: [150, 185], spread: 0.75, ring: 2.6, ringAdd: 22, hold: 3.6, swing: 0.2, swingAmp: 40, rocks: 0.7,
+      r: [12, 18], gap: [150, 185], spread: 0.75, ring: 2.6, ringAdd: 22, hold: 3.6, swing: 0.2, swingAmp: 40, rocks: 0.45,
     },
     {
       id: 'giants', label: 'Giants', bodies: 10, sky: '#140d07',
