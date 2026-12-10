@@ -43,7 +43,7 @@ const World = (() => {
     const hold = Math.max(LAP.holdMin, zone.hold * (1 - LAP.hold * lap));
     const art = kind === 'planet' ? { type, r, seed, ring: type === 'gas' && seed % 3 === 0 }
       : kind === 'moon' ? { type, r, seed }
-        : { type, r, seed, elong: 1.1 + (seed % 5) * 0.08 };
+        : { type, r, seed, elong: 0.1 + (seed % 5) * 0.06 };
     return { n, kind, type, x0, y, r, ring, hold, swing, seed, zone: Config.ZONES.indexOf(zone), lap, art };
   }
 
