@@ -9,8 +9,8 @@ no runtime dependencies. It installs as an app and plays offline.
 `notes/game.md` describes every system of the main game: factions, fights, classes and skills,
 the squad and its gambits, loot, dungeons, contracts, the story and what follows it.
 `notes/review.md` is the review behind its current shape, and `notes/roadmap.md` where it is
-heading. Four smaller games share its code and live beside it: the race (`/race/`), the idle
-game (`/idle/`), the 4X game (`/4x/`) and Redshift (`/sim/`).
+heading. Five smaller games share its code and live beside it: the race (`/race/`), the idle
+game (`/idle/`), the 4X game (`/4x/`), Redshift (`/sim/`) and Perigee (`/perigee/`).
 
 ## Running it
 
@@ -98,6 +98,21 @@ shows every kind of the repo's procedural art. `npm run sim:play` plays runs wit
 (`sim/manifest.webmanifest`, icons `assets/sim-icon*`) and plays offline (`sim/sw.js`, its list
 written by `npm run sim:sw`).
 
+Perigee is a sixth page, `/perigee/` (`perigee/index.html`, code in `src/perigee/`, `notes/perigee.md` the
+plan): a one-thumb orbit hopper for a phone held upright. The ship circles a body; a tap anywhere lets
+go, and it flies off along the tangent until the next body catches it at its closest pass. Caught low
+over the body (in its gold band) is a Perigee: double score, and a combo while they keep coming. Each
+orbit holds a few seconds and then decays, so waiting is not safe either. The climb is generated from a
+seed (`world.js`) and passes through zones (inner worlds, the belt with its drifting rocks, the gas
+giants, the swinging ice reach, the dark), which come round again faster; scrap and cache pods (in the
+loot rarities' colours) float between bodies. Scrap is banked after every run and spent in the hangar
+(a larger capture ring, longer holds, a longer flight line, a scrap magnet, tethers that save a loss);
+paint jobs in the cultures' colours unlock with height. Climb plays a new seed each run, Daily the
+day's. The rules (`world.js`, `run.js`, `career.js`) run in Node; the page draws in the Pixel art style
+(`draw.js`) with the Line UI kit's screens (`menu.js`). `?seed=` picks the climb, `?fresh` forgets the
+career. It installs as its own app (`perigee/manifest.webmanifest`, icons `assets/perigee-icon*`) and
+plays offline (`perigee/sw.js`, its list written by `npm run perigee:sw`).
+
 ## Code layout
 
 `index.html` loads `src/main.js`. Each layer imports only from the layers below it:
@@ -108,6 +123,7 @@ written by `npm run sim:sw`).
 | `src/game/` | the flight view, one module per part: shared state, input, docking, mining, the squad, combat (mining sessions run on it too), collisions, consumables used from the HUD (`field.js`), missions, landing on planets and moons (`landing.js`) and what there is to do down there (`surface-run.js`: deposits and what lies about; `dungeon.js`: the labyrinth, its guardians and Warden), HUD, the frame loop |
 | `src/race/` | the race (`race/index.html`), beside `src/game/`: the track (`track.js`), sliding along walls (`contact.js`), the controls, the run and its drawing, the menus (`menu.js`, `menu.css`: the UI kit's classes, linked as CSS); it imports `src/core`, `src/art`, `src/flight` and `src/rules`, never `src/game` or `src/ui` (ESLint checks) |
 | `src/sim/` | Redshift (`sim/index.html`, `notes/sim.md`): its tables (`config.js`), a system from a seed (`world.js`), the rules cycle by cycle (`rules.js`), requests, Drifters, aliens and hazards (`events.js`), the story (`story.js`), people (`people.js`), the map and the hole's effects (`map.js`), sheets and full screens (`sheets.js`, `screens.js`), portraits and thumbnails (`faces.js`), the page (`main.js`, `sim.css`); it imports `src/core`, `src/art`, `src/world` and the UI kit, never `src/game`, `src/flight` or `src/ui` beyond the kit (ESLint checks) |
+| `src/perigee/` | Perigee (`perigee/index.html`, `notes/perigee.md`): its tables (`config.js`), the climb from a seed (`world.js`), the run a fixed step at a time (`run.js`), the career between runs (`career.js`), the view (`draw.js`), the screens (`menu.js`), the page (`main.js`, `perigee.css`); it imports `src/core`, `src/art`, `src/rules` and the UI kit, never `src/game`, `src/flight`, `src/world` or `src/ui` beyond the kit (ESLint checks) |
 | `src/4x/` | the 4X game (`4x/index.html`): the orbit rules (`orbits.js`), the world and its units' orders (`world.js`), the map zoomed from flight to system to galaxy (`view.js`), the ways of giving move orders and of building (`movement.js`, `building.js`, prototypes to compare), the page (`main.js`, `4x.css`); it imports `src/core`, `src/art`, `src/world` and `src/rules`, never `src/game`, `src/flight` or `src/ui` beyond the UI kit (ESLint checks) |
 | `src/ui/` | the DOM panels (station menu, context menu, combat panel, the field bar of consumables, comms, settings, factions), the event log (`messages.js`) and the map, built from the UI kit (`kit.js`, `kit.css`), restyled for each art style (`kit-line.css`, `kit-lowpoly.css`) |
 | `src/story/` | the mission log (`missions.js`), the jobs' machinery (`jobs.js`) and the texts it places: contracts, the story's chapters and the job after it (`job-texts.js`) |
@@ -164,7 +180,7 @@ Each file starts with a comment saying what it does and, for modules other parts
 
 ```sh
 npm test       # every test: tests/run.js (the rules of each game), the smoke tests (the game played in Node), tests/sim.js
-npm run test:game   # the main game only: tests/game.js, tests/smoke-default.js, tests/smoke.js (also test:race, test:idle, test:4x, test:sim)
+npm run test:game   # the main game only: tests/game.js, tests/smoke-default.js, tests/smoke.js (also test:race, test:idle, test:4x, test:sim, test:perigee)
 npm run sw     # sw.js's file list, after adding or removing a file the game loads
 npm run lint   # ESLint (eslint.config.js)
 npm run perf   # tests/perf.js: frame cost in Chromium as a phone would run it (needs Playwright)
@@ -172,8 +188,8 @@ npm run galaxy -- 7   # tools/galaxy.js: what a seed gives: its systems, gates a
 ```
 
 The tests need no dependencies beyond Node 22. The rules are checked in one file a game
-(`tests/game.js`, `race.js`, `idle.js`, `4x.js`, sharing `tests/harness.js`; `tests/run.js` runs all
-four, and `ONLY=text` runs the tests whose names include it). `tests/smoke.js` runs the game in a stand-in
+(`tests/game.js`, `race.js`, `idle.js`, `4x.js`, `perigee.js`, sharing `tests/harness.js`; `tests/run.js` runs all
+five, and `ONLY=text` runs the tests whose names include it). `tests/smoke.js` runs the game in a stand-in
 browser (`tests/browser-stub.js`) and checks it through `G`, the game's state and functions by name,
 which `src/main.js` exports for the tests. CI (`.github/workflows/ci.yml`) runs the lint and each test file side by side.
 
@@ -184,4 +200,4 @@ latest: the hazards); `combat-alternatives.md` records the combat designs consid
 records how squad programs and logic research work, and the plan for abilities; `industry.md` is the
 plan for crafting, production orders and ship research, phase by phase; `factions.md` is the faction
 overview (the factions, their standings and the story beats); `galaxy.md` is how the galaxy is
-grown (its shape, systems, gates and deep space) and how the factions were placed in it; `race.md` is the plan for the race (`/race/`), phase by phase; `4x.md` is the plan for the 4X game (`/4x/`); `sim.md` is the plan for Redshift (`/sim/`).
+grown (its shape, systems, gates and deep space) and how the factions were placed in it; `race.md` is the plan for the race (`/race/`), phase by phase; `4x.md` is the plan for the 4X game (`/4x/`); `sim.md` is the plan for Redshift (`/sim/`); `perigee.md` is the plan for Perigee (`/perigee/`).

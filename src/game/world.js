@@ -98,7 +98,7 @@ export function saveAll() {
 export const BACKUP_TAG = 'untitled-space-game';
 // This game's saved keys: all but the other games' on the same site (theirs start with their name
 // and a dot), so putting a backup back never rolls their saves back with it.
-export const ownKey = (k) => !/^(idle|race|sim|4x)\./.test(k);
+export const ownKey = (k) => !/^(idle|race|sim|4x|perigee)\./.test(k);
 export function exportSave() {
   saveAll();
   const text = JSON.stringify({ game: BACKUP_TAG, saved: new Date().toISOString(), data: Store.dump(ownKey) });

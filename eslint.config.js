@@ -44,9 +44,9 @@ export default [
     rules: { 'no-restricted-imports': ['error', { patterns: [{ group: ['**/game/*', '**/flight/*', '**/world/*', '**/ui/*', '!**/ui/kit.js', '!**/ui/ui.js', '!**/ui/glyphs.js'], message: 'src/perigee imports src/core, art, rules and the UI kit only (notes/perigee.md).' }] }] },
   },
   {
-    // The service workers (the main game's, the race's, the idle game's, Redshift's): a worker's
+    // The service workers (the main game's, the race's, the idle game's, Redshift's, Perigee's): a worker's
     // globals, not a page's.
-    files: ['sw.js', 'race/sw.js', 'idle/sw.js', 'sim/sw.js'],
+    files: ['sw.js', 'race/sw.js', 'idle/sw.js', 'sim/sw.js', 'perigee/sw.js'],
     languageOptions: { ecmaVersion: 2023, sourceType: 'script', globals: globals.serviceworker },
   },
   {

@@ -6,6 +6,7 @@ import { Career } from '../src/perigee/career.js';
 import { Config } from '../src/perigee/config.js';
 import { Run } from '../src/perigee/run.js';
 import { World } from '../src/perigee/world.js';
+import * as AppSw from '../tools/app-sw.js';
 import { finish, test } from './harness.js';
 
 // A player who sees far ahead: lets go when the line ends in a catch higher up, and steers clear of rocks.
@@ -182,6 +183,14 @@ test('perigee career: a run banks its scrap and bests; upgrades cost scrap and s
 test('perigee career: a save missing newer fields is filled in from a fresh one', () => {
   const c = Career.load(); // nothing saved in Node: a fresh one
   assert.deepStrictEqual(c, Career.fresh());
+});
+
+test('perigee offline: perigee/sw.js keeps every file Perigee loads (npm run perigee:sw), the manifest and its icons among them', () => {
+  const files = AppSw.appFiles('perigee');
+  for (const f of ['./', 'manifest.webmanifest', '../src/perigee/main.js', '../src/perigee/perigee.css', '../src/ui/kit-line.css', '../assets/perigee-icon-512.png', '../assets/perigee-icon-180.png']) assert(files.includes(f), f);
+  assert(!files.some((f) => /\/(game|race|idle|sim|4x|flight|world)\//.test(f) || f.endsWith('sw.js')), 'nothing of the other games, and not the worker itself');
+  const { current, wanted } = AppSw.check('perigee');
+  assert.strictEqual(current, wanted, 'perigee/sw.js: the file list is out of date: npm run perigee:sw');
 });
 
 finish('perigee');

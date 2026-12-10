@@ -1,0 +1,18 @@
+{
+  "id": "perigee",
+  "name": "Perigee",
+  "short_name": "Perigee",
+  "description": "A one-thumb orbit hopper: tap to let go of an orbit, and be caught low over the next world.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#05060a",
+  "theme_color": "#05060a",
+  "icons": [
+    { "src": "../assets/perigee-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "../assets/perigee-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "../assets/perigee-icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

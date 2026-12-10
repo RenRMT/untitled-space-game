@@ -22,7 +22,8 @@
     "idle:sw": "node tools/app-sw.js idle",
     "idle:sim": "node tools/idle-sim.js",
     "sim:play": "node tools/sim-play.js",
-    "sim:sw": "node tools/app-sw.js sim"
+    "sim:sw": "node tools/app-sw.js sim",
+    "perigee:sw": "node tools/app-sw.js perigee"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
