@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" data-ui="line">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#05060a">
+  <title>Perigee</title>
+  <!-- Perigee (notes/perigee.md): a one-thumb orbit hopper. Tap to let go of an orbit; be caught low
+       over the next body. In the game's UI kit, Line style. It installs as its own app
+       (manifest.webmanifest) and plays offline once opened (sw.js, its list written by `npm run perigee:sw`). -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="../assets/perigee-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/perigee-icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Perigee">
+  <link rel="stylesheet" href="../src/ui/kit.css">
+  <link rel="stylesheet" href="../src/ui/kit-line.css">
+  <link rel="stylesheet" href="../src/perigee/perigee.css">
+</head>
+<body>
+  <canvas id="view" aria-label="The climb"></canvas>
+  <!-- In play: the score in the middle, the height and scrap to the left, the tethers and pause to the right. -->
+  <header id="hud" class="ui pg-hud" hidden>
+    <div class="pg-side">
+      <span class="pg-stat" title="Height"><i class="pg-up" aria-hidden="true"></i><span id="hud-height" class="num">0</span></span>
+      <span class="pg-stat scrap" title="Scrap"><i class="pg-dia" aria-hidden="true"></i><span id="hud-scrap" class="num">0</span></span>
+    </div>
+    <div class="pg-mid">
+      <span id="hud-score" class="pg-score num" aria-live="off">0</span>
+      <span id="hud-combo" class="pg-combo" hidden></span>
+    </div>
+    <div class="pg-side right">
+      <span id="hud-tethers" class="pg-tethers" title="Tethers"></span>
+      <button id="pause-btn" class="ui-iconbtn" type="button" aria-label="Pause" title="Pause (Esc)"><span class="pg-pause" aria-hidden="true"></span></button>
+    </div>
+  </header>
+  <div id="zone" class="pg-zone" aria-live="polite"></div>
+  <div id="hint" class="pg-hint" hidden>Tap anywhere to let go</div>
+  <!-- Full screens over the view: the title, a pause, a run's results. -->
+  <div id="screen" class="ui pg-screen" hidden></div>
+  <script type="module" src="../src/perigee/main.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  </script>
+</body>
+</html>

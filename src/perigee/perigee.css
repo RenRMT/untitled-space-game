@@ -1,0 +1,90 @@
+/* Perigee's page (perigee/index.html, main.js, menu.js), in the Line UI kit: over kit.css and
+   kit-line.css, with html[data-ui="line"]. The view fills the screen; the HUD is a thin bar at the
+   top, clear of the notch; the screens (title, pause, results) stand over the view with their buttons
+   low, in the thumb's reach, clear of the home bar. */
+
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--hud); overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+
+/* The HUD. */
+.pg-hud {
+  position: fixed; left: 0; right: 0; top: 0; z-index: 2; display: flex; align-items: flex-start; justify-content: space-between;
+  padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+  pointer-events: none;
+}
+.pg-hud[hidden] { display: none; }
+.pg-hud button { pointer-events: auto; }
+.pg-side { flex: 1; display: flex; flex-direction: column; gap: 4px; padding-top: 6px; }
+.pg-side.right { flex-direction: row; justify-content: flex-end; align-items: center; gap: 6px; padding-top: 0; }
+.pg-mid { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.pg-score { font-size: 34px; line-height: 1.1; color: var(--bright); text-shadow: 0 2px 6px #000; }
+.pg-combo { font: 700 12px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--warn); }
+.pg-combo[hidden] { display: none; }
+.pg-stat { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; color: var(--hud); }
+.pg-stat.scrap { color: var(--warn); }
+.pg-up { width: 0; height: 0; border: 5px solid transparent; border-bottom: 8px solid var(--cyan); border-top: 0; }
+.pg-dia { width: 7px; height: 7px; background: currentColor; transform: rotate(45deg); }
+.pg-tethers { display: inline-flex; gap: 4px; }
+.pg-tethers i { width: 10px; height: 10px; border: 1.5px solid var(--cyan); border-radius: 50%; box-sizing: border-box; }
+.pg-tethers i.on { background: var(--cyan); }
+.pg-pause { display: block; width: 14px; height: 16px; border-left: 4px solid currentColor; border-right: 4px solid currentColor; box-sizing: border-box; }
+
+/* A zone's name as it's reached, and the first-runs hint. */
+.pg-zone {
+  position: fixed; left: 0; right: 0; top: 26%; z-index: 1; text-align: center; pointer-events: none;
+  font: 700 13px/1.4 var(--sans); letter-spacing: 0.3em; text-transform: uppercase; color: var(--cyan); text-shadow: 0 1px 4px #000;
+  opacity: 0; transition: opacity 0.4s;
+}
+.pg-zone.on { opacity: 1; }
+.pg-zone b { display: block; font-size: 24px; letter-spacing: 0.16em; color: var(--bright); }
+.pg-hint {
+  position: fixed; left: 0; right: 0; bottom: calc(18% + env(safe-area-inset-bottom)); z-index: 1; text-align: center; pointer-events: none;
+  font: 700 15px/1.4 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--bright); text-shadow: 0 1px 4px #000;
+  animation: pg-blink 1.6s ease-in-out infinite;
+}
+.pg-hint[hidden] { display: none; }
+@keyframes pg-blink { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .pg-hint { animation: none; } }
+
+/* The screens: the view dimmed behind, the words up top, the buttons low. */
+.pg-screen {
+  position: fixed; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; box-sizing: border-box; overflow-y: auto;
+  padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  background: linear-gradient(to bottom, rgba(5, 6, 10, 0.55), rgba(5, 6, 10, 0.2) 40%, rgba(5, 6, 10, 0.85));
+}
+.pg-screen[hidden] { display: none; }
+.pg-screen.dim { background: rgba(5, 6, 10, 0.72); }
+.pg-screen > * { width: min(100%, 420px); }
+.pg-top { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; margin-top: 4vh; }
+.pg-fill { flex: 1; min-height: 16px; }
+.pg-actions { display: flex; flex-direction: column; gap: 10px; }
+.pg-actions .row { display: flex; gap: 10px; }
+.pg-actions .row > * { flex: 1 1 0; min-width: 0; }
+.pg-actions .ui-btn.lg { min-height: 56px; }
+
+.pg-word { margin: 0; font: 700 clamp(46px, 15vw, 76px)/1 var(--sans); letter-spacing: 0.12em; color: var(--bright); text-shadow: 0 0 24px color-mix(in srgb, var(--cyan) 45%, transparent); }
+.pg-word span { color: var(--cyan); }
+.pg-tagline { font: 700 12px/1.4 var(--sans); letter-spacing: 0.3em; text-transform: uppercase; color: var(--dim); }
+.pg-bests { display: flex; gap: 22px; margin-top: 10px; }
+.pg-best { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.pg-best .num { font-size: 22px; color: var(--bright); }
+.pg-btn-sub { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font: 500 11px/1.4 var(--mono); letter-spacing: 0; text-transform: none; opacity: 0.8; }
+.pg-toggles { display: flex; justify-content: center; gap: 8px; }
+
+/* The results. */
+.pg-cause { font: 700 12px/1.4 var(--sans); letter-spacing: 0.24em; text-transform: uppercase; color: var(--hostile); }
+.pg-big { font: 500 64px/1 var(--mono); color: var(--bright); }
+.pg-new { color: var(--warn); }
+.pg-table { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; width: min(100%, 300px); margin: 14px auto 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r-md); background: rgba(5, 6, 10, 0.6); }
+.pg-table .ui-label { align-self: center; }
+.pg-table .num { text-align: right; color: var(--bright); font-size: 15px; }
+.pg-table .num.scrap { color: var(--warn); }
+
+/* The hangar sheet. */
+.pg-shop { display: flex; flex-direction: column; gap: 10px; }
+.pg-item { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line-soft); }
+.pg-item .name { font: 700 14px/1.2 var(--sans); color: var(--bright); letter-spacing: 0.04em; }
+.pg-item .about { font: 400 12px/1.3 var(--sans); color: var(--dim); }
+.pg-item .ui-segs { grid-column: 1; }
+.pg-item .ui-btn { grid-row: 1 / span 3; grid-column: 2; min-width: 96px; }
+.pg-wallet { display: flex; align-items: center; justify-content: space-between; font-size: 15px; color: var(--warn); }
