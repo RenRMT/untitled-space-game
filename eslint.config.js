@@ -38,6 +38,12 @@ export default [
     rules: { 'no-restricted-imports': ['error', { patterns: [{ group: ['**/game/*', '**/flight/*', '**/ui/*', '!**/ui/kit.js', '!**/ui/ui.js', '!**/ui/glyphs.js'], message: 'src/sim imports src/core, art, world, rules and the UI kit only (notes/sim.md).' }] }] },
   },
   {
+    // Perigee (perigee/, src/perigee/, notes/perigee.md) is built on the shared layers too: core, art
+    // and rules, and the game's UI kit, never the main game's own state, flight or panels.
+    files: ['src/perigee/**/*.js'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [{ group: ['**/game/*', '**/flight/*', '**/world/*', '**/ui/*', '!**/ui/kit.js', '!**/ui/ui.js', '!**/ui/glyphs.js'], message: 'src/perigee imports src/core, art, rules and the UI kit only (notes/perigee.md).' }] }] },
+  },
+  {
     // The service workers (the main game's, the race's, the idle game's, Redshift's): a worker's
     // globals, not a page's.
     files: ['sw.js', 'race/sw.js', 'idle/sw.js', 'sim/sw.js'],
