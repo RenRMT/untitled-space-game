@@ -113,6 +113,7 @@ const FILES = [
   'src/rules/abilities.js',
   'src/rules/classes.js',
   'src/rules/economy.js',
+  'src/rules/foe-roles.js',
   'src/rules/goods.js',
   'src/rules/hazards.js',
   'src/rules/hullmods.js',

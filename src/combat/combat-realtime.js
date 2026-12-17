@@ -68,6 +68,8 @@ const RealtimeCombat = (() => {
     if (o.fixed) c.fixed = true; // holds its place (a dungeon's guardian, a turret, a station): turns to fire, never moves
     if (o.defender) c.defender = true; // a station's turret on the player's side (game/structures.js)
     if (o.patrol) c.patrol = true; // a faction patrol on the player's side (game/traffic.js)
+    if (o.role) c.role = o.role; // its part in its pack (rules/foe-roles.js): a medic, a guardian, a lancer
+    if (o.boss) c.boss = true; // a Warden, a named elite or a site's guard
     if (o.shield !== undefined && o.shield !== null) c.shield = Math.min(stats.shield, Math.max(0, o.shield));
     return {
       ...c, ...(o.passive ? { passive: true } : {}), ...(o.material ? { material: o.material } : {}),

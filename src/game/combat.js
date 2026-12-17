@@ -23,6 +23,7 @@ import { SystemMap } from '../ui/map.js';
 import { FactionsMenu } from '../ui/factions.js';
 import { Settings } from '../ui/settings.js';
 import { Factions } from '../world/factions.js';
+import { FoeRoles } from '../rules/foe-roles.js';
 import { addTo, cargo, dropEntity, lootClasses, lootDropped, pilotLevel, saveCargo } from './cargo.js';
 import { actions, docked } from './docking.js';
 import { lostOnSurface } from './surface-run.js';
@@ -114,7 +115,10 @@ export function pathVelocity(e) {
   return [(next.x - e.x) / 0.1, (next.y - e.y) / 0.1];
 }
 
-export const shipName = (e, i, n) => ((e.android || e.elite) && e.name ? e.name : `${Entities.ROLE_LABEL[e.role] || 'Ship'}${n > 1 ? ` ${LETTERS[i] || i + 1}` : ''}`);
+// A ship's name in a fight: its own (a named elite, an android), else its part in the pack
+// (rules/foe-roles.js: "Medic B") or its kind ("Fighter A"), lettered when there are several.
+export const shipName = (e, i, n, role = null) => ((e.android || e.elite) && e.name ? e.name
+  : `${FoeRoles.name(role, e.faction === 'alien') || Entities.ROLE_LABEL[e.role] || 'Ship'}${n > 1 ? ` ${LETTERS[i] || i + 1}` : ''}`);
 export const fightLog = (line) => { fight.log = [...fight.log, line].slice(-2); };
 
 // An enemy as the flight view keeps it during a fight: its pose (held facing you, or flown on)
@@ -125,11 +129,16 @@ export function heldPose(e, name) {
 }
 
 // A ship as a combat mode takes it: its stats and how it is flying right now.
-export function enemySpec(e, name) {
+export function enemySpec(e, name, role = null) {
   const back = fight.returning.get(e.key); // still flying back from an earlier fight
   const [vx, vy] = back ? [back.vx, back.vy] : pathVelocity(e);
-  return { id: e.key, name, stats: foeStats(e), body: { x: e.x, y: e.y, vx, vy, angle: e.a, radius: e.hitRadius || e.radius } };
+  return {
+    id: e.key, name, stats: FoeRoles.apply(foeStats(e), role), ...(role && role !== 'raider' ? { role } : {}), ...(e.elite ? { boss: true } : {}),
+    body: { x: e.x, y: e.y, vx, vy, angle: e.a, radius: e.hitRadius || e.radius },
+  };
 }
+// The parts a pack's ships play (rules/foe-roles.js), the same whichever of them is attacked.
+export const packRoles = (pack) => FoeRoles.assign(pack);
 // An enemy's stats: its gear (by role and tier), the aliens' a good deal tougher and harder hitting,
 // a dungeon's guardians as they're made (game/dungeon.js: e.stats).
 export const ALIEN = { hull: 1.35, shield: 1.25, damage: 1.25 };
@@ -176,8 +185,8 @@ export function packOf(target) {
 //   threat(target) -> { word: 'Weak' | 'Even' | 'Outmatched', tone, detail }
 export const THREAT = { weak: 1.6, even: 0.7 }; // our edge (their time to beat us over ours to beat them)
 export function threat(target) {
-  const pack = packOf(target);
-  const theirs = pack.map((e) => ({ stats: foeStats(e) }));
+  const pack = packOf(target), roles = packRoles(pack);
+  const theirs = pack.map((e) => ({ stats: FoeRoles.apply(foeStats(e), roles.get(e.key)) }));
   const ours = [{ stats: SHIP, hull: cargo.hull }, ...allySpecs()];
   const hp = (side) => side.reduce((t, c) => t + (c.hull ?? c.stats.hull) + (c.stats.shield || 0), 0);
   const avg = (side, k) => side.reduce((t, c) => t + (c.stats[k] || 0), 0) / side.length;
@@ -186,7 +195,8 @@ export function threat(target) {
   const toBeatUs = hp(ours) / Math.max(1e-6, dps(theirs, ours));
   const edge = toBeatUs / toBeatThem;
   const tier = Math.max(...pack.map((e) => e.tier || 1));
-  const detail = `${pack.length === 1 ? 'Alone' : `Pack of ${pack.length}`} · ${Loadout.MK[tier]} gear`;
+  const parts = [...new Set(pack.map((e) => FoeRoles.name(roles.get(e.key), e.faction === 'alien')).filter(Boolean))];
+  const detail = `${pack.length === 1 ? 'Alone' : `Pack of ${pack.length}`} · ${Loadout.MK[tier]} gear${parts.length ? ` · ${parts.join(', ')}` : ''}`;
   if (edge >= THREAT.weak) return { word: 'Weak', tone: 'good', detail };
   if (edge >= THREAT.even) return { word: 'Even', tone: 'warn', detail };
   return { word: 'Outmatched', tone: 'hostile', detail };
@@ -270,14 +280,14 @@ function startFight(specs, poses, what, opts) {
 export function engage(target, ambushed = false) {
   if (inFight() || docked || landing.on || !isHostile(target) || fight.dying.has(target.key)) return;
   if (!ambushed && !actions.state('attack', target).ok) return;
-  const group = packOf(target);
-  const names = group.map((e, i) => shipName(e, i, group.length));
+  const group = packOf(target), roles = packRoles(group);
+  const names = group.map((e, i) => shipName(e, i, group.length, roles.get(e.key)));
   // Who started it: pirates, a job's crew of some other kind, or (in the second opening
   // mission) a named android.
   const attackers = target.android ? `${target.name} attacks!` : `${target.crew || 'Pirates'} attack!`;
   // Friendly defences and patrols near by join in modes where ships fly.
   const flying = COMBAT[combatMode.value].flying;
-  startFight(group.map((e, i) => enemySpec(e, names[i])), group.map((e, i) => [e.key, heldPose(e, names[i])]), ambushed ? attackers : `You engage the ${names[0]}.`,
+  startFight(group.map((e, i) => enemySpec(e, names[i], roles.get(e.key))), group.map((e, i) => [e.key, heldPose(e, names[i])]), ambushed ? attackers : `You engage the ${names[0]}.`,
     { target: target.key, ambushed, allies: [...allySpecs(), ...(flying ? [...defenderSpecs(target), ...patrolSpecs(target)] : [])] });
   // The ship eases to a stop as a fight starts, so it doesn't cruise on out of it, and turns to face
   // its target while it isn't steered (tickFight): in real time its forward guns need that, in
@@ -287,6 +297,7 @@ export function engage(target, ambushed = false) {
   select(null);
   if (ambushed) notify(attackers, 2, { tone: 'hostile' }); // a fight you start needs no notice: the panel opens
   tip('fight');
+  if ([...roles.values()].some((r) => r !== 'raider')) tip('roles');
 }
 
 // A station, a turret or an outpost attacked (or opening fire: ambushed): it and the rest of its
@@ -308,10 +319,10 @@ export function engageStructures(target, ambushed = false) {
   }
   if (inFight()) return;
   const ships = frameList.filter((e) => isHostile(e) && !cargo.removed.has(e.key) && !fight.dying.has(e.key) && Math.hypot(e.x - target.x, e.y - target.y) <= CombatCore.config.groupRange);
-  const names = ships.map((e, i) => shipName(e, i, ships.length));
+  const roles = packRoles(ships), names = ships.map((e, i) => shipName(e, i, ships.length, roles.get(e.key)));
   const host = target.kind === 'turret' ? target.host || target : target;
   const what = ambushed ? `${host.name}'s defences open fire!` : `You attack ${host.name}`;
-  startFight([...group.map(structureSpec), ...ships.map((e, i) => enemySpec(e, names[i]))],
+  startFight([...group.map(structureSpec), ...ships.map((e, i) => enemySpec(e, names[i], roles.get(e.key)))],
     [...group.map((e) => [e.key, structurePose(e)]), ...ships.map((e, i) => [e.key, heldPose(e, names[i])])], what, { target: ambushed ? null : target.key, ambushed });
   autopilot.key = null;
   select(null);
@@ -399,6 +410,11 @@ export function playEvents(s, events) {
       const mine = ev.id === 'player' || wings.has(ev.id) || isDefender(ev.id);
       fight.fx.push({ type: 'number', delay: 0.2, t: 1.3, max: 1.3, at: ev.id, jx: 0, dy: -18, text: ev.cancelled ? 'CANCELLED' : 'BREACH', color: mine ? COLORS.hostile : ev.cancelled ? COLORS.good : COLORS.cyan, big: ev.cancelled });
       if (!mine) tip('breach');
+      continue;
+    }
+    if (ev.type === 'support') { // a medic's repair or a guardian's shield restore (rules/foe-roles.js), on its packmate
+      if (ev.amount > 0) fight.fx.push({ type: 'number', delay: 0, t: 1.4, max: 1.4, at: ev.to, jx: 0, dy: -18, text: `+${ev.amount}`, color: ev.kind === 'repair' ? COLORS.good : COLORS.cyan, big: true });
+      if (ev.kind === 'shield') fight.fx.push({ type: 'shield', delay: 0, t: 0.5, max: 0.5, at: ev.to });
       continue;
     }
     if (ev.type === 'power') { // a Legendary's (rules/loot.js POWERS) shown where it worked
@@ -842,13 +858,15 @@ function drawFieldOfFire(s, V) {
 // line to whom it is after, firming up as its turn nears; a heavy shot charging is orange, thicker,
 // and pulses as it comes due. Hit its shields down to cancel it.
 const HEAVY_COLOR = '#ffa040';
+// A foe's repair or shield restore being charged (rules/foe-roles.js): green, cyan.
+const SUPPORT_COLOR = { repair: '#7dffa8', shield: '#6fd8ff' };
 function drawGauges(s, V) {
   const m = fightMode(), k = V.k();
   const ring = (c, color) => {
     const p = fighterPos(c.id), q = p && V.at(p.x, p.y);
     if (!q) return null;
     const g = m.gauge(s, c), R = shownRadius(p) * k + 9, [x, y] = q;
-    const col = g.heavy ? HEAVY_COLOR : color;
+    const col = g.heavy ? HEAVY_COLOR : SUPPORT_COLOR[g.kind] || color;
     ctx.strokeStyle = col;
     ctx.lineWidth = g.heavy ? 3 : 2;
     ctx.globalAlpha = 0.18;
@@ -868,11 +886,11 @@ function drawGauges(s, V) {
     const to = fighterPos(r.g.target), tq = to && V.at(to.x, to.y);
     if (!tq) continue;
     // The intent line: faint while the gauge is low, firmer as the turn nears; a heavy one always shows.
-    const near = Math.max(0, (r.g.gauge - 0.4) / 0.6);
-    if (!r.g.heavy && near <= 0) continue;
-    ctx.strokeStyle = r.g.heavy ? HEAVY_COLOR : HOSTILE_COLOR;
-    ctx.lineWidth = r.g.heavy ? 2.5 : 1.5;
-    ctx.globalAlpha = r.g.heavy ? 0.3 + 0.5 * Math.max(near, r.g.gauge > 0.75 ? pulse : 0) : 0.12 + 0.4 * near;
+    const near = Math.max(0, (r.g.gauge - 0.4) / 0.6), loud = r.g.heavy || !!SUPPORT_COLOR[r.g.kind];
+    if (!loud && near <= 0) continue;
+    ctx.strokeStyle = r.g.heavy ? HEAVY_COLOR : SUPPORT_COLOR[r.g.kind] || HOSTILE_COLOR;
+    ctx.lineWidth = loud ? 2.5 : 1.5;
+    ctx.globalAlpha = loud ? 0.3 + 0.5 * Math.max(near, r.g.gauge > 0.75 ? pulse : 0) : 0.12 + 0.4 * near;
     ctx.setLineDash([10, 8]);
     ctx.lineDashOffset = -simTime * 60;
     ctx.beginPath(); ctx.moveTo(r.q[0], r.q[1]); ctx.lineTo(tq[0], tq[1]); ctx.stroke();
@@ -991,6 +1009,10 @@ export function drawFightOverlay(V = SPACE_VIEW) {
         const at = g.target === 'player' ? 'you' : (s.allies || []).find((a) => a.id === g.target)?.name || '';
         ctx.fillStyle = HEAVY_COLOR;
         ctx.fillText(`${letter ? `${letter} · ` : ''}HEAVY → ${at} ${g.eta.toFixed(1)}s`, x, top - 4);
+      } else if (g && SUPPORT_COLOR[g.kind]) {
+        const to = s.enemies.find((e) => e.id === g.target);
+        ctx.fillStyle = SUPPORT_COLOR[g.kind];
+        ctx.fillText(`${letter ? `${letter} · ` : ''}${g.kind === 'repair' ? 'REPAIR' : 'SHIELD'} → ${to ? to.name.split(' ').pop() : ''} ${g.eta.toFixed(1)}s`, x, top - 4);
       } else if (open) {
         ctx.fillStyle = COLORS.cyan;
         ctx.fillText(`${letter ? `${letter} · ` : ''}BREACHED`, x, top - 4);

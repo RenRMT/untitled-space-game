@@ -24,6 +24,10 @@
 //   (CombatCore.aimAt).
 // - Escape: stay clear of every enemy's guns for a few seconds, as in real time.
 // - Abilities (rules/abilities.js) land when their activation is done; an EMP freezes a gauge.
+// - Foe roles (rules/foe-roles.js): a lancer charges heavy shots more often; a medic or a guardian,
+//   when a packmate needs it, charges a repair or a shield restore in place of a volley (intent
+//   { kind: 'repair' | 'shield', to }), which lands on that packmate when its gauge fills. Each is a
+//   telegraph like a heavy shot, cancelled the same way: break the ship's shields.
 // - Legendary powers (rules/loot.js POWERS, in stats.powers) bend these rules for whoever flies one:
 //   breaker (a breach knocks the gauge back twice as far), overkill (+50% damage to a ship charging a
 //   heavy shot), meltdown (+25% to one whose shields are down), second-wind (the first time shields
@@ -40,6 +44,7 @@ import { CombatCore } from './combat-core.js';
 import { RealtimeCombat } from './combat-realtime.js';
 import { MathUtil } from '../core/math.js';
 import { Abilities } from '../rules/abilities.js';
+import { FoeRoles } from '../rules/foe-roles.js';
 
 const Combat = (() => {
   const core = CombatCore;
@@ -59,6 +64,8 @@ const Combat = (() => {
     heavyChance: 0.3, // an enemy's next action is a heavy shot with this chance ...
     heavyCharge: 1.8, // ... charging this many times as long ...
     heavyDamage: 2, // ... and hitting this many times as hard (a little more damage over time, unless cancelled)
+    supportCharge: 1.5, // a repair or shield restore (foe roles) charges this many times as long as a volley
+    repairBelow: 0.65, shieldBelow: 0.35, // a medic answers a packmate under this share of its hull, a guardian of its shields
     breach: 0.35, // the gauge a ship loses when its shields go down
     breached: 1.25, breachedTime: 3, // and for this long after, it takes this much damage from everyone
     lined: 0.1, // hit chance gained with the target inside the weapon's field of fire
@@ -75,8 +82,9 @@ const Combat = (() => {
     return config.turn * (1 - config.tempo * clamp((i - config.baseInitiative) / config.spanInitiative, -1, 1)
       - config.tempoPlus * clamp((i - config.plusFrom) / config.plusSpan, 0, 1));
   }
-  // How long its current gauge takes to fill: a heavy shot longer.
-  const charge = (c) => period(c) * (c.intent && c.intent.kind === 'heavy' ? config.heavyCharge : 1);
+  // How long its current gauge takes to fill: a heavy shot longer, a repair or shield restore too.
+  const SUPPORT = { repair: true, shield: true };
+  const charge = (c) => period(c) * (!c.intent ? 1 : c.intent.kind === 'heavy' ? config.heavyCharge : SUPPORT[c.intent.kind] ? config.supportCharge : 1);
   // Shots in a turn's volley: fireRate × turn time, the fraction rounded up by chance, so the
   // average is exact.
   const shotsPerTurn = (c, w, rng = () => 0.5) => { const x = w.fireRate * period(c); return Math.max(1, Math.floor(x) + (rng() < x % 1 ? 1 : 0)); };
@@ -103,9 +111,30 @@ const Combat = (() => {
       + (has(c, 'insight') && charging(t) ? config.insight : 0));
   }
 
-  // An enemy picks its next action as its gauge starts over.
+  // An enemy picks its next action as its gauge starts over: a medic or guardian helps a packmate
+  // that needs it, the rest fire (a heavy shot now and then, a lancer's more often).
+  const roleOf = (c) => FoeRoles.ROLES[c.role || c.stats.role] || null;
   function plan(s, e) {
-    e.intent = { kind: s.rng() < config.heavyChance ? 'heavy' : 'volley' };
+    e.intent = support(s, e) || { kind: s.rng() < (roleOf(e)?.heavy ?? config.heavyChance) ? 'heavy' : 'volley' };
+  }
+  // What a support role would do now: { kind, to } for its packmate worst off, or null.
+  function support(s, e) {
+    const r = roleOf(e);
+    if (!r || !r.act || e.passive) return null;
+    const mates = s.enemies.filter((c) => c !== e && c.hull > 0 && !c.passive);
+    const need = r.act === 'repair' ? (c) => c.hull / c.stats.hull : (c) => (c.stats.shield > 0 ? c.shield / c.stats.shield : 1);
+    const below = r.act === 'repair' ? config.repairBelow : config.shieldBelow;
+    const t = mates.filter((c) => need(c) < below).sort((a, b) => need(a) - need(b))[0];
+    return t ? { kind: r.act, to: t.id } : null;
+  }
+  // A support action lands: hull mended, or shields back in full. The event, or null (its packmate gone).
+  function mend(s, c) {
+    const t = byId(s, c.intent.to), r = roleOf(c);
+    if (!t) return null;
+    let amount;
+    if (c.intent.kind === 'repair') { const before = t.hull; t.hull = Math.min(t.stats.hull, t.hull + t.stats.hull * (r?.share || 0.3)); amount = t.hull - before; }
+    else { amount = t.stats.shield - t.shield; t.shield = t.stats.shield; }
+    return { type: 'support', from: c.id, to: t.id, kind: c.intent.kind, amount: Math.round(amount) };
   }
 
   const byId = (s, id) => s.enemies.find((e) => e.id === id && e.hull > 0) || null;
@@ -153,9 +182,9 @@ const Combat = (() => {
     t.status = (t.status || []).filter((x) => x.until > s.t && x.id !== 'breached');
     t.status.push({ id: 'breached', until: s.t + config.breachedTime, taken: config.breached });
     Abilities.tick(t, s.t);
-    const cancelled = !!(t.intent && t.intent.kind === 'heavy');
-    if (cancelled) t.intent = { kind: 'volley' };
-    events.push({ type: 'breach', id: t.id, cancelled });
+    const was = t.intent && t.intent.kind, cancelled = !!was && was !== 'volley'; // a heavy shot, a repair, a shield restore
+    if (cancelled) t.intent = { kind: 'volley', cancelled: true }; // (a support role doesn't take it up again this turn)
+    events.push({ type: 'breach', id: t.id, cancelled, ...(cancelled && was !== 'heavy' ? { what: was } : {}) });
   }
 
   // A ship's turn: each weapon that reaches the target fires its volley. Returns the shot events.
@@ -208,8 +237,19 @@ const Combat = (() => {
     for (const c of [p, ...allies(s), ...alive(s)]) {
       if (c.passive || c.hull <= 0 || p.hull <= 0) continue;
       if (Abilities.disabled(c, s.t)) continue; // an EMP: the gauge holds where it is
+      // A support role: a packmate in need while there's still time to see it coming takes it off
+      // its guns; one whose packmate is gone goes back to them.
+      if (c.intent && SUPPORT[c.intent.kind] && !byId(s, c.intent.to)) c.intent = { kind: 'volley' };
+      else if (c.intent && c.intent.kind === 'volley' && !c.intent.cancelled && c.gauge < 0.5 && s.enemies.includes(c)) c.intent = support(s, c) || c.intent;
       c.gauge = Math.min(1, (c.gauge || 0) + dt / charge(c));
       if (c.gauge < 1) continue;
+      if (c.intent && SUPPORT[c.intent.kind]) {
+        const ev = mend(s, c);
+        if (ev) events.push(ev);
+        c.gauge = 0;
+        plan(s, c);
+        continue;
+      }
       const t = targetOf(s, c);
       if (!canAct(c, t)) continue; // holding fire, ready, until it reaches
       volley(s, c, t, events);
@@ -251,7 +291,8 @@ const Combat = (() => {
     const name = (id) => (id === 'player' ? 'You' : ([...s.enemies, ...s.allies].find((c) => c.id === id) || {}).name || 'the enemy');
     const out = [...lines];
     for (const ev of events) {
-      if (ev.type === 'breach' && ev.cancelled) out.push(`${name(ev.id)}'s heavy shot cancelled`);
+      if (ev.type === 'breach' && ev.cancelled) out.push(`${name(ev.id)}'s ${{ repair: 'repair', shield: 'shield restore' }[ev.what] || 'heavy shot'} cancelled`);
+      else if (ev.type === 'support') out.push(`${name(ev.from)} ${ev.kind === 'repair' ? 'repairs' : 'restores the shields of'} ${name(ev.to)}`);
       else if (ev.type === 'shot' && ev.destroyed) out.push(s.allies.some((a) => a.id === ev.to) ? `${name(ev.to)} is disabled!` : `${name(ev.to)} destroyed`);
     }
     return out.slice(-2);
@@ -271,8 +312,9 @@ const Combat = (() => {
     lock: () => 1,
     // Each combatant's gauge (0..1), how long until it acts, and whether it is holding (full, out of reach).
     gauge(s, c) {
-      const t = targetOf(s, c), g = c.gauge || 0;
-      return { gauge: g, eta: (1 - g) * charge(c), holding: g >= 1 && !canAct(c, t), heavy: !!(c.intent && c.intent.kind === 'heavy'), target: t ? t.id : null };
+      const g = c.gauge || 0, kind = c.intent ? c.intent.kind : 'volley', helping = !!SUPPORT[kind];
+      const t = helping ? byId(s, c.intent.to) : targetOf(s, c);
+      return { gauge: g, eta: (1 - g) * charge(c), holding: g >= 1 && !helping && !canAct(c, t), heavy: kind === 'heavy', kind, target: t ? t.id : null };
     },
     log,
   };

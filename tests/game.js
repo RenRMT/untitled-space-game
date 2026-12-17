@@ -47,6 +47,7 @@ import { Vendor } from '../src/rules/vendor.js';
 import { Progress } from '../src/rules/progress.js';
 import { Structures } from '../src/rules/structures.js';
 import { Abilities } from '../src/rules/abilities.js';
+import { FoeRoles } from '../src/rules/foe-roles.js';
 import { Classes } from '../src/rules/classes.js';
 import { CombatCore } from '../src/combat/combat-core.js';
 import { Combat } from '../src/combat/combat.js';
@@ -2066,6 +2067,46 @@ off('?pirates', 'a breach: shields down knock the gauge back and cancel a heavy 
   f.gauge = 0.9999;
   const hit = Combat.step(s2, 1 / 30).find((x) => x.type === 'shot' && x.from === 'f');
   assert(hit.heavy && hit.damage === hit.hits * FOE1.weapons[0].damage * Combat.config.heavyDamage, 'heavy damage');
+});
+
+off('?pirates', 'foe roles: a pack has its parts, a medic repairs a hurt packmate, and a breach cancels it', () => {
+  // Roles come in by tier and pack size, the same ships the same roles whichever is attacked.
+  const pack = (n, tier) => Array.from({ length: n }, (_, i) => ({ key: `p${tier}:${i}`, tier }));
+  const count = (m) => [...m.values()].reduce((o, r) => ({ ...o, [r]: (o[r] || 0) + 1 }), {});
+  assert.deepStrictEqual(count(FoeRoles.assign(pack(2, 1))), { raider: 2 }, 'a pair at tier 1: plain');
+  assert.deepStrictEqual(count(FoeRoles.assign(pack(3, 1))), { raider: 2, lancer: 1 }, 'three at tier 1: a lancer');
+  assert.deepStrictEqual(count(FoeRoles.assign(pack(2, 2))), { raider: 1, medic: 1 }, 'two at tier 2: a medic');
+  assert.deepStrictEqual(count(FoeRoles.assign(pack(4, 3))), { raider: 1, medic: 1, guardian: 1, lancer: 1 }, 'four at tier 3: one of each');
+  const p3 = pack(3, 3);
+  assert.deepStrictEqual([...FoeRoles.assign(p3)].sort(), [...FoeRoles.assign([p3[2], p3[0], p3[1]])].sort(), 'stable');
+  assert.strictEqual(FoeRoles.assign([{ key: 'x', tier: 3, elite: true }, ...pack(2, 3)]).get('x'), 'raider', 'a named elite keeps its own part');
+  // A medic with a hurt packmate charges a repair at it, which lands when its gauge fills.
+  const p = tl('player', { ...COURIER_STATS(), weapons: [] }, 0);
+  const med = tl('m', FoeRoles.apply({ ...FOE1, hull: 500 }, 'medic'), 400, { fixed: true, role: 'medic' });
+  const mate = tl('r', { ...FOE1, hull: 500 }, 420, { fixed: true });
+  const s = Combat.create(always, p, [med, mate], {});
+  mate.hull = 100;
+  med.gauge = 0;
+  med.intent = { kind: 'volley' };
+  Combat.step(s, 1 / 30);
+  assert.deepStrictEqual(med.intent, { kind: 'repair', to: 'r' }, 'a repair telegraphed');
+  assert.strictEqual(Combat.mode.gauge(s, med).target, 'r', 'shown going to its packmate');
+  med.gauge = 0.9999;
+  const ev = Combat.step(s, 1 / 30).find((x) => x.type === 'support');
+  assert(ev && ev.kind === 'repair' && ev.to === 'r' && mate.hull > 100, 'repaired');
+  // Breaking its shields cancels it, for that turn.
+  mate.hull = 100;
+  Object.assign(med, { gauge: 0.3, intent: { kind: 'repair', to: 'r' }, shield: 1 });
+  const q = tl('player', COURIER_STATS(), 0), s2 = Combat.create(always, q, [med, mate], { focus: 'm' });
+  q.gauge = 0.9999;
+  const ev2 = Combat.step(s2, 1 / 30);
+  assert(ev2.some((x) => x.type === 'breach' && x.cancelled && x.what === 'repair'), 'the repair cancelled');
+  assert.strictEqual(med.intent.kind, 'volley');
+  Combat.step(s2, 1 / 30);
+  assert.strictEqual(med.intent.kind, 'volley', 'and not taken up again this turn');
+  // The squad's programs can name a role.
+  const ctx = { self: q, leader: q, enemies: [med, mate], allies: [] };
+  assert.strictEqual(Logic.PROPS.class.get(med, ctx, 'medic'), 'medic');
 });
 
 off('?pirates', 'Legendary powers bend the timeline\'s rules for whoever flies one', () => {

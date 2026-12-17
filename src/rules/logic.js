@@ -77,12 +77,12 @@ const Logic = (() => {
         return v === 'self' ? at === ctx.self.id : v === 'leader' ? at === ctx.leader.id : ctx.allies.some((a) => a.id === at);
       },
     },
-    class: { kind: 'enum', of: ['enemy'], pkg: 'combat.focus', values: ['fighter', 'freighter'], note: 'what kind of ship', get: (c) => String(c.stats.name || '').toLowerCase() },
+    class: { kind: 'enum', of: ['enemy'], pkg: 'combat.focus', values: ['fighter', 'freighter', 'medic', 'guardian', 'lancer'], note: 'what kind of ship: its role in its pack (rules/foe-roles.js) or its hull', get: (c, ctx, v) => (['medic', 'guardian', 'lancer'].includes(v) ? (c.role || c.stats.role) : String(c.stats.name || '').toLowerCase()) },
     enemies: { kind: 'cmp', of: ['fight'], pkg: 'tactics.count', unit: '', values: [1, 2, 3, 4, 5], note: 'enemies still flying', get: (c, ctx) => ctx.enemies.length },
     allies: { kind: 'cmp', of: ['fight'], pkg: 'tactics.count', unit: '', values: [1, 2, 3, 4, 5], note: 'squad members flying, self included', get: (c, ctx) => ctx.allies.length + 1 },
     // Reading the fight's telegraphs (combat/combat.js): an enemy charging a heavy shot (break its
     // shields to cancel it), and the statuses on a ship (rules/abilities.js).
-    charging: { kind: 'flag', of: ['enemy'], pkg: 'tactics.read', note: 'charging a heavy shot', get: (c, ctx) => !!ctx.charging?.(c) },
+    charging: { kind: 'flag', of: ['enemy'], pkg: 'tactics.read', note: 'charging a heavy shot, a repair or a shield restore', get: (c, ctx) => !!ctx.charging?.(c) },
     has: {
       kind: 'flagArg', of: ['enemy', 'ally', 'self', 'leader'], pkg: 'tactics.read', values: ['taunt', 'fortify', 'overload', 'mark', 'aegis', 'emp', 'jam', 'breached'],
       note: 'a status on it: a skill or an ability still working', get: (c, ctx, v) => !!ctx.hasStatus?.(c, v),
@@ -112,10 +112,10 @@ const Logic = (() => {
     pick: { any: 'Any', nearest: 'Nearest', weakest: 'Weakest', strongest: 'Strongest' },
     prop: {
       isLeaderTarget: "is the leader's target", hull: 'Hull', shield: 'Shield', distance: 'Distance', targeting: 'is targeting',
-      class: 'is a', enemies: 'Enemies left', allies: 'Squad left', charging: 'is charging a heavy shot', has: 'has',
+      class: 'is a', enemies: 'Enemies left', allies: 'Squad left', charging: 'is charging a heavy shot or repair', has: 'has',
     },
     value: {
-      self: 'Self', leader: 'Leader', ally: 'an Ally', fighter: 'Fighter', freighter: 'Freighter',
+      self: 'Self', leader: 'Leader', ally: 'an Ally', fighter: 'Fighter', freighter: 'Freighter', medic: 'Medic', guardian: 'Guardian', lancer: 'Lancer',
       taunt: 'Taunt', fortify: 'Fortify', overload: 'Overload', mark: 'Mark', emp: 'EMP', jam: 'Jam', breached: 'Breached',
     },
     act: { attack: 'Attack', follow: 'Follow leader', keepRange: 'Attack from range', guard: 'Guard', retreat: 'Retreat', use: 'Use' },
@@ -197,7 +197,7 @@ const Logic = (() => {
       let v;
       if (p.kind === 'flag') v = !!p.get(about, ctx);
       else if (p.kind === 'flagArg') v = !!p.get(about, ctx, w.value);
-      else v = RELS[w.rel](p.get(about, ctx), w.value);
+      else v = RELS[w.rel](p.get(about, ctx, w.value), w.value);
       if (w.not) v = !v;
       group = v;
     }

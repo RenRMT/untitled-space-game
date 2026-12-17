@@ -31,8 +31,8 @@
 // The fourth of each class opens at level 10, and gives the class a second job:
 // - aegis (Tank): every ship on its side takes less damage for a while,
 // - barrage (DPS): a burst of damage on every enemy at once,
-// - disrupt (Healer): the target's guns go quiet (as an EMP charge's), and a heavy shot it was
-//   charging is cancelled.
+// - disrupt (Healer): the target's guns go quiet (as an EMP charge's), and a heavy shot (or a foe's
+//   repair or shield restore: rules/foe-roles.js) it was charging is cancelled.
 // Some talents (rules/progress.js, `perk`) change what a skill does; a ship's are in stats.perks:
 // - barbed-taunt (Tank): Taunt also leaves every enemy exposed (more damage from everyone),
 // - counter-battery (Tank): while Fortify runs, its guns hit harder,
@@ -245,7 +245,7 @@ const Abilities = (() => {
       case 'disrupt':
         target.status = (target.status || []).filter((x) => x.until > now);
         target.status.push({ id: 'emp', until: now + a.time }, { id: 'emp-immune', until: now + a.time + a.immune });
-        if (target.intent && target.intent.kind === 'heavy') target.intent = { kind: 'volley' }; // the timeline's telegraph (combat/combat.js)
+        if (target.intent && target.intent.kind !== 'volley') target.intent = { kind: 'volley', cancelled: true }; // the timeline's telegraph (combat/combat.js): a heavy shot, a repair, a shield restore
         tick(target, now);
         return [ev(target)];
       case 'salvo': {

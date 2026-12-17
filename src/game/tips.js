@@ -12,6 +12,7 @@ export const TIPS = {
   fight: 'Tap a ship to target it · skills at the bottom',
   heavy: 'HEAVY: break its shields to cancel the shot',
   breach: 'BREACHED: it takes 25% more from everyone for 3 s · focus fire',
+  roles: 'A pack has parts: Lancers fire heavy shots, Medics and Guardians mend · break shields to cancel',
   drop: 'Drag a drop onto your ship',
   squad: 'Wingmen fight by their programs · Ship tab',
 };

@@ -24,6 +24,11 @@ what you destroy, and push out from the safe core of your faction's space into h
   the fight starts; hostiles are sturdier and hit softer than their gear alone says (`FOE`,
   `src/game/combat.js`), and the start system has no ambushes and no pack above its level.
   Fights play the same in space and on a surface, and the ship flies there as fast as in space.
+  A pack's ships have parts (`src/rules/foe-roles.js`), named over them and on the pack's card:
+  a Lancer charges heavy shots twice as often (from tier 1, in packs of three), a Medic charges a
+  repair at a hurt packmate in place of a volley (tier 2), a Guardian a shield restore (tier 3).
+  Each telegraph is cancelled the same way, by breaking the ship's shields, so the order to shoot
+  a pack in is a choice; a squad program can name them (Enemy is a Medic).
 - **Classes and skills.** The ship, and each squad member, is a Tank, DPS or Healer
   (`src/rules/classes.js`), picked at a dock. Each class has four skills (`src/rules/abilities.js`),
   each with an activation time and a cooldown: keys 1–4 or the skill bar's buttons in a fight. They

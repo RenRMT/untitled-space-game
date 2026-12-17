@@ -361,7 +361,7 @@ test('gambits: bought at an outfitter, known by every squad program, and the tel
   })()`);
   assert.deepStrictEqual(picked, { type: 'attack', target: 'e2' }, 'fire on the one charging');
   assert.ok(game(`Logic.check({ ...Logic.blank(), subject: 'self', act: 'follow', when: [Logic.clause({ prop: 'has', value: 'taunt' })] }, logicKnown()).ok`), 'a status as a condition');
-  assert.match(game(`Logic.say({ ...Logic.blank(), when: [Logic.clause({ prop: 'charging' })] })`), /is charging a heavy shot/);
+  assert.match(game(`Logic.say({ ...Logic.blank(), when: [Logic.clause({ prop: 'charging' })] })`), /is charging a heavy shot or repair/);
   game('launch()');
   browser.frames(2);
 });
@@ -780,7 +780,7 @@ function meetPirate() {
   // the fight takes on.
   const card = game('describe(frameList.find((x) => x.key === __pirate.key))');
   assert.match(card.tag, /^(Weak|Even|Outmatched)$/, 'the threat, in a word');
-  const m = card.detail.match(/^(Alone|Pack of (\d+)) · Mk [IV]+ gear$/);
+  const m = card.detail.match(/^(Alone|Pack of (\d+)) · Mk [IV]+ gear( · (Lancer|Medic|Guardian|Spear|Mender|Bulwark)(, \w+)*)?$/);
   assert.ok(m, `the card's detail shows the pack: ${card.detail}`);
   game(`fight.grace = 0; { const e = frameList.find((x) => x.key === __pirate.key); engage(e); }`);
   assert.ok(game('!!fight.s'), 'the fight starts');
