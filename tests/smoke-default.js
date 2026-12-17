@@ -227,16 +227,16 @@ test('the main story: chapter 1 at any station from the start; the next waits fo
   if (game('!!docked')) game('launch()');
   game(`globalThis.__T = Date.UTC(2026, 10, 8, 12); Clock.now = () => __T; dock(startStation()); StationMenu.showTab('missions')`);
   const ch = game(`cargo.board.list.filter((j) => j.chapter).map((j) => j.id)`);
-  assert.strictEqual(ch.length, 7, 'seven chapters');
+  assert.strictEqual(ch.length, 9, 'nine chapters');
   assert.match(onStation(), /Chapter 1: Papers in order/, 'chapter 1, offered here');
   assert.doesNotMatch(onStation(), /Chapter 2/, 'not chapter 2 yet');
-  // Chapter 1 done: chapter 2 shows, waiting for level 4.
+  // Chapter 1 done: chapter 2 shows, waiting for level 3.
   game(`globalThis.__xp = cargo.pilot.xp; cargo.pilot.xp = 0; applyShip(); cargo.missions.accept('${ch[0]}', startStation().key); cargo.missions.finish('${ch[0]}'); StationMenu.refresh()`);
   assert.match(onStation(), /Chapter 2: Overtime/);
   assert.ok(!game(`jobViews(startStation()).find((m) => m.id === '${ch[1]}').accept`), 'not offered yet');
-  assert.match(game(`jobViews(startStation()).find((m) => m.id === '${ch[1]}').note`), /Opens at level 4/);
+  assert.match(game(`jobViews(startStation()).find((m) => m.id === '${ch[1]}').note`), /Opens at level 3/);
   game(`cargo.pilot.xp = 1e4; applyShip(); StationMenu.refresh()`);
-  assert.ok(game(`!!jobViews(startStation()).find((m) => m.id === '${ch[1]}' && m.accept)`), 'offered once the pilot is level 4');
+  assert.ok(game(`!!jobViews(startStation()).find((m) => m.id === '${ch[1]}' && m.accept)`), 'offered once the pilot is level 3');
   // A contract handed in today is posted again tomorrow.
   game(`globalThis.__c = cargo.board.list.find((j) => j.tier === 'station' && j.scope === startStation().key && cargo.missions.status(j.id) === 'offered');
     cargo.missions.accept(__c.id, startStation().key); cargo.missions.finish(__c.id); cargo.world.daily[__c.id] = Vendor.day(__T)`);
@@ -705,7 +705,7 @@ test('the story told: an epilogue on Missions, a job at the core that repeats, a
   assert.ok(!game(`available(jobOf('${after}'))`), 'the job after the story waits for it');
   game(`for (const J of cargo.board.list.filter((j) => j.chapter)) { if (cargo.missions.status(J.id) === 'offered') cargo.missions.accept(J.id, startStation().key); cargo.missions.finish(J.id); }`);
   assert.ok(game('storyDone()'));
-  assert.strictEqual(game('logContext().chapters'), 7);
+  assert.strictEqual(game('logContext().chapters'), 9);
   assert.ok(game('checkMilestones() >= 1 && cargo.stats.done.includes("core-breaker")'), 'a milestone for it');
   game(`fight.grace = 1e9; placeBeside(startStation()); dock(startStation()); StationMenu.showTab('missions')`);
   browser.frames(2);

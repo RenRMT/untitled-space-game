@@ -430,6 +430,15 @@ test('an old save: brought up to date, step by step, to gambits in place of the 
   const v22 = game(`(() => { const d = { lab: { done: ['core.bool', 'bp.pulse-laser-2', 'hull.armour-1', 'squad.link'] }, industry: { stock: {} }, loyalty: { a: 1 }, restored: ['x'] };
     CARGO_MIGRATIONS[21](d); return d; })()`);
   assert.deepStrictEqual(v22, { gambits: ['core.bool', 'squad.link'] });
+  // Nine chapters where there were seven: those after the third move along, and one put in before a
+  // chapter already reached counts as done.
+  const v25 = game(`(() => { const d = { missions: { 'story/3/readings': { status: 'done', progress: {} }, 'story/4/no-masters': { status: 'done', progress: {} }, 'story/5/logged': { status: 'active', progress: { s0: 1 } }, 'st/x/patrol': { status: 'done', progress: {} } }, track: 'story/5/logged' };
+    CARGO_MIGRATIONS[24](d); return d; })()`);
+  assert.deepStrictEqual(Object.keys(v25.missions).sort(), ['st/x/patrol', 'story/3/readings', 'story/4/custody', 'story/5/no-masters', 'story/6/write-off', 'story/7/logged']);
+  assert.deepStrictEqual(v25.missions['story/7/logged'], { status: 'active', progress: { s0: 1 } }, 'progress kept');
+  assert.strictEqual(v25.missions['story/4/custody'].status, 'done');
+  assert.strictEqual(v25.track, 'story/7/logged');
+  assert.ok(game(`(() => { const d = { missions: { 'story/3/readings': { status: 'done', progress: {} } } }; CARGO_MIGRATIONS[24](d); return !d.missions['story/4/custody']; })()`), 'not reached yet: still to play');
 });
 
 test('components go to their own store, even with a full hold, and stay when the ship is lost', () => {
@@ -1670,7 +1679,7 @@ test('the pilot\'s log counts what happens, pays a milestone once, and shows on 
   assert.ok(game('cargo.stats.seconds') > t, 'time flown runs with flight');
   game('saveAll()');
   assert.strictEqual(JSON.parse(Store.get(game('cargo.key'))).stats.kills, 2, 'saved with the game');
-  assert.strictEqual(game('logContext().allChapters'), 7, 'the story\'s chapters counted from the board');
+  assert.strictEqual(game('logContext().allChapters'), 9, 'the story\'s chapters counted from the board');
   game('{ const st = __startStation(); placeBeside(st); dock(st); }');
   browser.frames(2);
   game(`StationMenu.showTab('ship')`);

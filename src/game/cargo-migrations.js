@@ -203,6 +203,20 @@ const CARGO_MIGRATIONS = [
   (d) => {
     if (!d.stats || typeof d.stats !== 'object') d.stats = {};
   },
+  // 25. The story grew from seven chapters to nine (story/job-texts.js STORY): a chapter's id has its
+  //     number in it, so those after the third move along, and a chapter put in before one already
+  //     reached counts as done (its story was told another way in the game under way).
+  (d) => {
+    const MOVED = { 'story/4/no-masters': 'story/5/no-masters', 'story/5/logged': 'story/7/logged', 'story/6/contact': 'story/8/contact', 'story/7/the-core': 'story/9/the-core' };
+    const INSERTED = { 'story/4/custody': 'story/5/no-masters', 'story/6/write-off': 'story/7/logged' }; // done once the one after it is reached
+    if (d.missions && typeof d.missions === 'object') {
+      const m = {};
+      for (const [id, st] of Object.entries(d.missions)) m[MOVED[id] || id] = st;
+      for (const [id, after] of Object.entries(INSERTED)) if (m[after] && !m[id]) m[id] = { status: 'done', progress: {} };
+      d.missions = m;
+    }
+    if (typeof d.track === 'string' && MOVED[d.track]) d.track = MOVED[d.track];
+  },
 ];
 // The stock a save from before stations kept their own had (migration 20): the waystation's.
 const HOME_STOCK = '*home';

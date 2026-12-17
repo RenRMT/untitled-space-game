@@ -172,93 +172,132 @@ const JobTexts = (() => {
   // Chapters in order, each opening once the one before is done and the pilot has reached its
   // `level` (game/jobs.js), offered at every station. Each happens in a system of `sysLevel` (the
   // first such system that has what it needs), further out as it goes, and ends at the galactic core.
+  // A chapter comes every three levels, so the story is never far off while the pilot grows.
   // giver: the faction that asks (world/factions.js), from: who says it. The factions as they are:
   // Wedge, security and order, and the rules that come with it; Block, industry and progress, with
   // little care for who gets hurt; Shard, research held as a faith; the Drifters, freedom at any
   // price; the Androids, neutral to the point of not caring; the aliens, past understanding.
+  // The cast (CAST): one voice for each faction, the same person every time they ask (and the same
+  // face: game/jobs.js gives each `from` one), so the story is told by people, not by offices.
+  // The thread: Prospector B-7, a Block survey drone lost past the frontier, which drilled into
+  // something at the core that was not rock. The raiders pushed inward, the signal, the ships
+  // nobody has a word for: all of it follows from that, and each chapter shows a little more.
   //   STORY: [{ id, level, sysLevel, giver, from, write(c) }]
+  const CAST = {
+    wedge: 'Director Anselm Kade, Wedge Security',
+    block: 'Supervisor Ilse Varga, Block yards',
+    shard: 'Archivist Oren Sall, Shard observatory',
+    drifter: 'Captain Rhea Moss, Drifter',
+    android: 'Custodian Nine, waystation relay',
+  };
   const STORY = [
     {
-      id: 'papers', level: 1, sysLevel: 1, giver: 'wedge', from: 'Wedge Security Directorate',
+      id: 'papers', level: 1, sysLevel: 1, giver: 'wedge', from: CAST.wedge,
       write: (c) => {
         const at = c.space(c.home, 5000, 11000);
         return at && {
           name: 'Papers in order', difficulty: 'normal',
-          briefing: ['Every ship in Wedge space flies a registered route. Three contacts out there do not.', `They're ${where(at)}. Find out what they are, and if they won't answer, make sure they never fly unregistered again.`, 'Order is not a favour, pilot. It is the only thing between us and the dark.'],
+          briefing: ['Director Kade. Every ship in Wedge space flies a registered route. Three contacts out there do not.', `They're ${where(at)}. Find out what they are, and if they won't answer, make sure they never fly unregistered again.`, 'Order is not a favour, pilot. It is the only thing between us and the dark.'],
           steps: [go([at], 'Inspect the unregistered contacts'), fight(at, 3, 'Destroy the raiders', { say: ['They\'re armed, and they\'re not stopping. Weapons free.'], twist: true })],
-          debrief: ['Raiders, carrying cargo stolen from the inner lanes. Filed, closed.', 'They came from further out than they should have been able to. Something is pushing them in. Block\'s yards have noticed it too.'],
+          debrief: ['Raiders, carrying cargo stolen from the inner lanes. Filed, closed.', 'They came from further out than raiders like to fly. Something out past the frontier is pushing them in. Block\'s yards have noticed too: Supervisor Varga has been asking for escorts, which she never does.'],
         };
       },
     },
     {
-      id: 'overtime', level: 4, sysLevel: 1, giver: 'block', from: 'Block yard supervisor',
+      id: 'overtime', level: 3, sysLevel: 1, giver: 'block', from: CAST.block,
       write: (c) => {
         const st = c.stations()[0];
         return st && {
           name: 'Overtime', difficulty: 'normal',
-          briefing: [`The raiders Wedge keeps chasing have found **${st.name}**. The crews want to evacuate.`, 'They will not. Quotas do not stop for weather, and they do not stop for pirates. Hold the station until the shift ends.', 'Losses are budgeted for. The output is not.'],
+          briefing: [`Varga. The raiders Kade keeps chasing have found **${st.name}**. The crews want to evacuate.`, 'They will not. Quotas do not stop for weather, and they do not stop for pirates. Hold the station until the shift ends.', 'Losses are budgeted for. The output is not.'],
           steps: [defend({ ...st, key: st.key }, `Hold off the attack on ${st.name}`, { waves: 3, size: 2 })],
-          debrief: ['Output held. Three crew injured, within tolerance.', 'Our survey drones logged where the raiders ran from: ships out past the frontier, flying in formations no pirate uses. Shard has been asking about them.'],
+          debrief: ['Output held. Three crew injured, within tolerance.', 'Our survey drones logged where the raiders ran from: ships out past the frontier, flying in formations no pirate uses. We lost a drone out that way last year. Prospector B-7. It was over budget anyway. Shard has been asking about the formations; let them ask.'],
         };
       },
     },
     {
-      id: 'readings', level: 8, sysLevel: 2, giver: 'shard', from: 'Shard observatory',
+      id: 'readings', level: 6, sysLevel: 2, giver: 'shard', from: CAST.shard,
       write: (c) => {
         const a = c.space(c.home, 6000, 12000), b = a && c.space(a, 4000, 9000);
         return b && {
           name: 'Readings', difficulty: 'normal',
-          briefing: ['Two sources in this system are emitting on a band nothing human uses. The pattern repeats every eleven minutes, and it has never once repeated exactly.', 'Take readings at both. Knowledge is the only true devotion, and this is a chance to be devout.'],
+          briefing: ['Archivist Sall, of the observatory. Two sources in this system are emitting on a band nothing human uses. The pattern repeats every eleven minutes, and it has never once repeated exactly.', 'Take readings at both. Knowledge is the only true devotion, and this is a chance to be devout.'],
           steps: [go([a, b], 'Take readings at both sources'), fight(b, 3, 'Drive off the scavengers', { rush: true, say: ['Drifters, here for the same thing. They\'ll sell it to whoever pays.'], twist: true })],
-          debrief: ['The readings are extraordinary. Whatever made them does not think in numbers the way we do.', 'The signal points out past the frontier. A Drifter captain there claims to know more. Freedom costs, she says.'],
+          debrief: ['The readings are extraordinary. Whatever made them does not think in numbers the way we do.', 'And yet one strand of it we know. It is a Block survey transponder\'s code, played back. Someone out past the frontier has been listening to a Block drone, and has learnt to answer it.'],
         };
       },
     },
     {
-      id: 'no-masters', level: 12, sysLevel: 3, giver: 'drifter', from: 'A Drifter captain',
+      id: 'custody', level: 9, sysLevel: 2, giver: 'wedge', from: CAST.wedge,
+      write: (c) => {
+        const to = c.pick(c.stations((s) => s.key !== c.home.key) || []);
+        const mid = to && c.space({ x: (c.home.x + to.x) / 2, y: (c.home.y + to.y) / 2 }, 1500, 5000);
+        return mid && {
+          name: 'Chain of custody', difficulty: 'normal', deliver: true,
+          escort: { name: 'Shard data courier', culture: c.home.culture },
+          briefing: ['Kade. Shard has been broadcasting back at that signal. Unlicensed contact with an unknown power: in Wedge space, that is not devotion, it is a breach.', `Their readings go to the Directorate office at **${to.name}**, on a Shard courier, with you flying beside it. Drifter brokers have put a price on that data. Do not let them collect.`],
+          steps: [go([mid], 'Escort the courier along the lane'), fight(mid, 3, 'Fight off the brokers\' crews', { rush: true, twist: true, say: ['Contacts on the lane, and they want the courier. Someone sold its route.'] }), go([to], `See the courier to ${to.name}`)],
+          debrief: ['Received and sealed. Sall will complain to the council; let them.', 'The transponder in that signal is B-7\'s. Block filed the drone as lost to pirates. A Drifter captain past the frontier, Rhea Moss, says that is not how it went, and she wants paying to say more. Pay her. In work, not credits.'],
+        };
+      },
+    },
+    {
+      id: 'no-masters', level: 12, sysLevel: 3, giver: 'drifter', from: CAST.drifter,
       write: (c) => {
         const at = c.space(c.home, 7000, 15000);
         return at && {
           name: 'No masters', difficulty: 'hard',
-          briefing: ['You want to know where the strange ships come from. I know. I\'ll tell you, too, once you\'ve done something for me.', `There's an outpost ${where(at)}. A crew that sells other crews to the Block yards. Burn it. Nobody owns anybody out here.`],
+          briefing: ['Moss. You want to know about the strange ships, and about Varga\'s drone. I know. I\'ll tell you, too, once you\'ve done something for me.', `There's an outpost ${where(at)}. A crew that sells other crews to the Block yards. Burn it. Nobody owns anybody out here.`],
           steps: [assault(at, 'Destroy the slavers\' outpost', { outpost: true, turrets: 3, guards: 3 })],
-          debrief: ['Good. Those crews are free now, and free to starve if they like. That\'s the deal out here.', 'Your ships: they come from the deep systems, past the androids\' stations. The androids have watched them pass for years. Ask them why they never said.'],
+          debrief: ['Good. Those crews are free now, and free to starve if they like. That\'s the deal out here.', 'Your drone came through here a year back. Full hold of core samples, flying inward, not out. Varga\'s people paid us not to log it. The strange ships started a few weeks later. They come from the deep systems, past the androids\' stations.'],
         };
       },
     },
     {
-      id: 'logged', level: 16, sysLevel: 4, giver: 'android', from: 'Android station custodian',
+      id: 'write-off', level: 15, sysLevel: 3, giver: 'block', from: CAST.block,
+      write: (c) => {
+        const at = c.space(c.home, 7000, 15000);
+        return at && {
+          name: 'Write-off', difficulty: 'hard',
+          briefing: ['Varga. You have been asking about B-7. Stop asking, and fetch it.', `Its flight recorder is still pinging ${where(at)}. The recorder is Block property, and so is everything on it. Recover it before Moss sells it, or Kade seizes it.`, 'You will not read it. You will be paid not to.'],
+          steps: [go([at], 'Find B-7\'s beacon'), fight(at, 3, 'Drive off what is guarding it', { crew: 'aliens', say: ['The beacon isn\'t alone. Something has been sitting on it, and it doesn\'t answer on any band.'], twist: true }), take([at], 'B-7 flight recorder', 'electronics', 'Recover the flight recorder', { spread: 0 })],
+          debrief: ['Recorder received. Its contents are proprietary. Payment has cleared.', 'You read it anyway. B-7 drilled for eleven days into something at the galactic core that was not rock. On the twelfth day the drill came back up warm, and the first of the strange ships left the core.'],
+        };
+      },
+    },
+    {
+      id: 'logged', level: 18, sysLevel: 4, giver: 'android', from: CAST.android,
       write: (c) => {
         const at = c.space(c.home, 6000, 14000);
         return at && {
           name: 'Logged, not reported', difficulty: 'hard',
-          briefing: ['Correct. The vessels have passed this system four hundred and twelve times. Each passage is logged.', 'No one asked for the logs. Reporting is not our function. Neither is preventing.', `You may take the logs from the relay ${where(at)}. Whether you are able to is not our concern.`],
+          briefing: ['Custodian Nine. Correct. The vessels have passed this system four hundred and twelve times. Each passage is logged.', 'No one asked for the logs. Reporting is not our function. Neither is preventing.', `You may take the logs from the relay ${where(at)}. Whether you are able to is not our concern.`],
           steps: [go([at], 'Recover the logs from the relay'), fight(at, 3, 'Survive the scouts', { crew: 'aliens', say: ['The relay is being watched. Contacts closing, and they don\'t answer on any band.'], twist: true })],
-          debrief: ['The logs are yours. The vessels\' passages have grown more frequent. We note this. We do not assess it.', 'The logs all point the same way: inward, toward the galactic core.'],
+          debrief: ['The logs are yours. The first passage is logged two hundred and eleven days ago: the day after a Block drone passed this relay going inward. We note the correlation. We do not assess it.', 'The passages have grown more frequent. Every one points the same way: inward, to the galactic core.'],
         };
       },
     },
     {
-      id: 'contact', level: 20, sysLevel: 4, giver: 'shard', from: 'Shard observatory',
+      id: 'contact', level: 21, sysLevel: 4, giver: 'shard', from: CAST.shard,
       write: (c) => {
         const at = c.space(c.home, 8000, 16000);
         return at && {
           name: 'Contact', difficulty: 'elite',
-          briefing: ['The logs confirm it. They are not raiders. They are not anything we have a word for.', `One of their ships holds still ${where(at)}, as if waiting. Go to it. Record everything. If it speaks, listen. If it fires, survive.`, 'We would give anything to understand them. Do not make us give you.'],
+          briefing: ['Sall. Kade can seal what he likes; the observatory never stopped listening. They are not raiders. They are not anything we have a word for.', `One of their ships holds still ${where(at)}, as if waiting. Go to it. Record everything. If it speaks, listen. If it fires, survive.`, 'We would give anything to understand them. Do not make us give you.'],
           steps: [go([at], 'Approach the waiting ship'), fight(at, 4, 'Survive the encounter', { crew: 'aliens', up: 1, say: ['It answered. Not with words. Every gun it has.'], twist: true })],
-          debrief: ['We have the recording. It is not a language. It may be a measurement. Of you.', 'Wedge wants to end this at the source, at the core. For once, Block agrees, and Shard will not be left out.'],
+          debrief: ['We have the recording. It is not a language. It is B-7\'s transponder code, played back at us, faster each time, from every ship at once. A question, perhaps. Is this yours?', 'Kade wants to end it at the source, at the core. For once, Varga agrees, and the council will not let Shard be left out.'],
         };
       },
     },
     {
-      id: 'the-core', level: 24, sysLevel: 5, giver: 'wedge', from: 'Wedge Security Directorate',
+      id: 'the-core', level: 24, sysLevel: 5, giver: 'wedge', from: CAST.wedge,
       write: (c) => {
         const at = c.space(c.sys.origin, 8000, 20000);
         return at && {
           name: 'The core', difficulty: 'elite',
-          briefing: ['Every faction has signed off on this, which has never happened before. Do not mistake that for agreement.', `The aliens' station ${where(at)}, at the heart of the galaxy, is where every one of their ships comes from. Break its guard, then break it.`, 'Bring a squad. Bring everything.'],
+          briefing: ['Kade. Every faction has signed off on this, which has never happened before. Do not mistake that for agreement.', `The aliens' station ${where(at)}, at the heart of the galaxy, is where every one of their ships comes from, and where B-7 drilled. Break its guard, then break it.`, 'Bring a squad. Bring everything.'],
           steps: [fight(at, 4, 'Break the outer guard', { crew: 'aliens', up: 1 }), assault(at, 'Destroy the alien station', { outpost: true, turrets: 3, guards: 3, crew: 'aliens', up: 1 })],
-          debrief: ['It is done, or it is paused. With them, we may never know which.', 'Wedge calls it security. Block calls it opportunity. Shard calls it a lesson. The Drifters call it none of their business, and the androids have logged it.', 'You flew all of it. Whatever comes next, the galaxy knows your name.'],
+          debrief: ['It is done, or it is paused. With them, we may never know which.', 'Kade calls it security. Varga calls it opportunity. Sall calls it a lesson. Moss calls it none of her business, and Nine has logged it.', 'You flew all of it. Whatever comes next, the galaxy knows your name.'],
         };
       },
     },
@@ -267,7 +306,7 @@ const JobTexts = (() => {
   // After the story: the one job that follows its last chapter, at the core, and is asked again
   // every day (story/jobs.js `repeat`), so the end of the story isn't the end of the fights worth having.
   const AFTER = {
-    id: 'incursion', level: 24, giver: 'wedge', from: 'Wedge Security Directorate',
+    id: 'incursion', level: 24, giver: 'wedge', from: CAST.wedge,
     write: (c) => {
       const at = c.space(c.sys.origin, 8000, 20000);
       return at && {
@@ -279,7 +318,7 @@ const JobTexts = (() => {
     },
   };
 
-  return { STATION, SITUATION, FACTION, CONTRACTS, STORY, AFTER, forStation, forHook, forFaction, go, fight, take, bring, mine, gas, assault, defend };
+  return { STATION, SITUATION, FACTION, CONTRACTS, CAST, STORY, AFTER, forStation, forHook, forFaction, go, fight, take, bring, mine, gas, assault, defend };
 })();
 
 export { JobTexts };

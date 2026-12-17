@@ -4046,7 +4046,7 @@ test('progress: levels from experience, less for easy kills, talents by level an
   assert.deepStrictEqual([1, 9, 10, 19, 20].map(Progress.lineBonus), [0, 0, 1, 1, 2]);
 });
 
-test('the main story: seven chapters, each after the last and at a higher level, further out, ending at the core; contracts repeat', () => {
+test('the main story: nine chapters, told by a cast of five, each after the last and at a higher level, further out, ending at the core; contracts repeat', () => {
   for (const seed of [1, 7, 42]) {
     const g = Galaxy.generate(seed), B = Jobs.board(g), story = B.list.filter((j) => j.chapter); // (the job after the story has no chapter: its own test)
     assert.strictEqual(story.length, JobTexts.STORY.length, `seed ${seed}: every chapter placed`);
@@ -4057,6 +4057,8 @@ test('the main story: seven chapters, each after the last and at a higher level,
       assert.ok(Number.isFinite(j.reward.credits) && j.reward.credits > 0, `${j.id} pays (${j.reward.credits})`);
       assert.ok(Jobs.offeredAt(j, g.stations[0]), 'offered at any station');
     });
+    assert.ok(story.slice(1).every((j, i) => j.level - story[i].level <= 3), 'never more than three levels between chapters');
+    assert.ok(story.every((j) => Object.values(JobTexts.CAST).includes(j.from)), 'each told by one of the cast');
     const last = story.at(-1);
     assert.ok(last.systems.every((k) => g.systems[k].level === 5), 'the last at the core');
     assert.ok(story.at(-1).reward.credits > story[0].reward.credits * 5, 'pays far more by the end');

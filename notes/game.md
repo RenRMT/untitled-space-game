@@ -79,13 +79,17 @@ what you destroy, and push out from the safe core of your faction's space into h
   rebuilt, once the ship has been to another system (no docking meanwhile). On a station or turret
   that isn't hostile, Attack is the last action offered. Friendly turrets fight on your side
   against hostiles near their station.
-- **The main story.** A new game starts with chapter 1 already taken and tracked. Seven chapters (`STORY` in `src/story/job-texts.js`, placed by
+- **The main story.** A new game starts with chapter 1 already taken and tracked. Nine chapters (`STORY` in `src/story/job-texts.js`, placed by
   `src/story/jobs.js` as the `story` tier), offered at every station, each once the one before is
-  done and the pilot has reached its level (1 to 24); while it waits, the Missions tab says what
-  level it opens at. It takes you from Wedge space out past the frontier to the aliens at the
-  galactic core, asked by each faction in turn as it is: Wedge's security and order, Block's
-  industry at any human cost, Shard's research as faith, the Drifters' freedom at any price, the
-  Androids' neutrality close to apathy, and the aliens, beyond understanding.
+  done and the pilot has reached its level (1, then every three levels to 24); while it waits, the
+  Missions tab says what level it opens at. It takes you from Wedge space out past the frontier to
+  the aliens at the galactic core, asked by each faction in turn as it is: Wedge's security and
+  order, Block's industry at any human cost, Shard's research as faith, the Drifters' freedom at
+  any price, the Androids' neutrality close to apathy, and the aliens, beyond understanding. Each
+  faction speaks through one person, the same every time (`CAST`: Director Kade, Supervisor Varga,
+  Archivist Sall, Captain Moss, Custodian Nine), and one thread runs through it: Prospector B-7, a
+  Block survey drone lost past the frontier, whose transponder code the aliens play back, and
+  whose flight recorder shows what it drilled into at the core.
 - **Contracts.** Every station posts combat contracts (`src/story/job-texts.js`, run by
   `src/game/jobs.js`): a raider patrol (Easy), a turret battery and a convoy escort with an ambush
   on the way (Normal), holding the station against waves with its turrets beside you (Normal or
