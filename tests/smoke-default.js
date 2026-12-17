@@ -310,6 +310,8 @@ test('the squad: a wingman hired at a dock, its class program using its skills',
   pressOnStation(/^Hire Healer/);
   assert.strictEqual(game('cargo.squad.length'), 1, 'hired');
   assert.strictEqual(game('cargo.squad[0].cls'), 'healer');
+  assert.match(game(`squadSays('won', cargo.squad[0], { force: true })`) || '', /\w/, 'and it speaks in it');
+  assert.strictEqual(game(`squadSays('won', cargo.squad[0])`), null, 'not again straight away');
   assert.ok(game(`cargo.squad[0].program.some((l) => l.act === 'use' && l.skill === 'repair-beam' && l.on && !l.err)`), 'its program uses a repair beam');
   game(`programs.setClass(cargo.squad[0].id, 'tank')`);
   assert.ok(game(`Squad.stats(cargo.squad[0]).hull > Loadout.stats(cargo.squad[0].loadout).hull`), 'a Tank wingman');

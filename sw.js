@@ -136,6 +136,7 @@ const FILES = [
   'src/rules/structures.js',
   'src/rules/survey.js',
   'src/rules/vendor.js',
+  'src/rules/voices.js',
   'src/story/job-texts.js',
   'src/story/jobs.js',
   'src/story/missions.js',

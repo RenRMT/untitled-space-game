@@ -63,6 +63,10 @@ what you destroy, and push out from the safe core of your faction's space into h
   building blocks (conditions such as "is charging a heavy shot" or "has Taunt", picks, actions,
   more memory; named in plain words: And · Not, Pick a target, Memory I), bought at any station's outfitter (better ones further out) or found on pirates
   and Wardens (`src/rules/vendor.js`, `src/game/vendor.js`).
+  Each wingman has a temperament of its own, by its seed (`src/rules/voices.js`: Precise, Eager
+  or Dry, on its ship's screen), and says a line in it in the event log at the moments a party
+  member would: joining, a fight won now and then, a boss down, being shot down, the leader's hull
+  low, a level reached; never more than one line every 25 seconds from the whole squad.
 - **The outfitter.** Every station's Outfitter tab sells gambits up to its system's level, a stock of
   gear rolled like loot (Common and Uncommon, Rare at a capital) that turns over every day,
   consumables, and at capitals and major stations mods. Hulls are at a capital's shipyard.

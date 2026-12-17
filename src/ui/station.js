@@ -54,6 +54,7 @@ import { Loot } from '../rules/loot.js';
 import { Mods } from '../rules/mods.js';
 import { Squad } from '../rules/squad.js';
 import { Classes } from '../rules/classes.js';
+import { Voices } from '../rules/voices.js';
 import { Kit } from './kit.js';
 import { UI } from './ui.js';
 
@@ -614,7 +615,9 @@ const StationMenu = (() => {
           h('div', { class: 'gauge' },
             h('div', { class: 'top' }, h('span', { class: 'ui-label' }, 'Hull'), h('span', { class: 'num' }, m.disabled ? 'disabled' : `${Math.ceil(m.hullPoints)}/${st.hull}`)),
             Kit.meter(k, { color: k < 0.35 ? 'var(--hostile)' : k < 1 ? 'var(--warn)' : 'var(--good)' })),
-          m.disabled ? Kit.tag('Disabled', 'var(--hostile)') : k < 1 ? Kit.tag('Damaged', 'var(--warn)') : Kit.tag('Intact', 'var(--good)'))),
+          m.disabled ? Kit.tag('Disabled', 'var(--hostile)') : k < 1 ? Kit.tag('Damaged', 'var(--warn)') : Kit.tag('Intact', 'var(--good)')),
+        // Its temperament (rules/voices.js): how it speaks in the event log.
+        h('p', { class: 'ui-note' }, `Temperament: ${Voices.TEMPERS[Voices.temper(m.seed)].name}, ${Voices.TEMPERS[Voices.temper(m.seed)].note}.`)),
       classPicker(m.cls, (id) => ctx.squad.setClass(m.id, id), `${m.name}'s class`, Progress.of(m.xp || 0).level),
       memberPerks(m),
       canOutfit ? schematic(slots) : null,

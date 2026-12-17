@@ -44,7 +44,7 @@ import { burst, endExtraction } from './mining.js';
 import { COMBAT, combatMode } from './options.js';
 import { placeBeside, placeShip, startStation } from './outfitting.js';
 import { HOSTILE_COLOR, fmtDist, frameList, isHostile, select } from './selection.js';
-import { allySpecs, orderSquad, syncAllies, wingDisabled } from './squad.js';
+import { allySpecs, orderSquad, squadSays, syncAllies, wingDisabled } from './squad.js';
 import { NEAR, PLAYER_DRAW, SHIP, TAU, autopilot, showBanner, ctx, fight, fightMode, inFight, notify, setMode, ship, turnToward, view, whiteOut, wings } from './state.js';
 import { simTime } from './update.js';
 import { world } from './world.js';
@@ -458,7 +458,7 @@ export function playEvents(s, events) {
     if (ev.type === 'locked') Feedback.emit('locked');
     if (ev.type === 'shot' && ev.to === 'player' && ev.shieldDamage > 0 && me.shield <= 0) Feedback.emit('shields-down');
   }
-  if (me && !fight.lowHull && me.hull > 0 && me.hull < me.stats.hull / 3) { fight.lowHull = true; Feedback.emit('low-hull'); }
+  if (me && !fight.lowHull && me.hull > 0 && me.hull < me.stats.hull / 3) { fight.lowHull = true; Feedback.emit('low-hull'); squadSays('cover'); }
 }
 
 // Damage numbers that add up: hits on a ship in quick succession show as one growing number.
@@ -610,6 +610,8 @@ export function endFight(result) {
   }
   if (result === 'fled') { fight.grace = FLEE_GRACE; notify('Got away', 2.5); }
   if (result === 'won') { fight.tallyDue = true; Feedback.emit('won'); settleTally(); } else fight.tally = null;
+  // The squad has a word on it now and then; always after a boss (rules/voices.js).
+  if (result === 'won') { const boss = (fight.final?.enemies || []).some((e) => e.boss); squadSays(boss ? 'boss' : 'won', null, { chance: boss ? 1 : 0.35, force: boss }); }
   saveCargo();
 }
 

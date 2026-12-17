@@ -25,7 +25,7 @@ import { Progress } from '../rules/progress.js';
 import { addNews, applyShip, cargo, pilotLevel, saveCargo } from './cargo.js';
 import { world } from './world.js';
 import { chapterCount, storyChapters } from './jobs.js';
-import { memberOf, refreshWing } from './squad.js';
+import { memberOf, refreshWing, squadSays } from './squad.js';
 import { fight, notify, showBanner } from './state.js';
 
 export const levelFor = (id) => (id ? Progress.of(memberOf(id)?.xp || 0).level : pilotLevel());
@@ -39,6 +39,7 @@ export function memberXP(m, n) {
     refreshWing(m); // its stats follow its level
     const learned = Progress.perksOf(m.cls).filter((t) => t.level > before && t.level <= after).map((t) => t.name);
     notify(`${m.name} reached level ${after}${learned.length ? ` · learned ${learned.join(', ')}` : ''}`, 3, { tone: 'good' });
+    squadSays('level', m, { chance: 0.6 });
   }
 }
 

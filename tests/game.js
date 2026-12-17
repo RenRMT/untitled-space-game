@@ -48,6 +48,7 @@ import { Progress } from '../src/rules/progress.js';
 import { Structures } from '../src/rules/structures.js';
 import { Abilities } from '../src/rules/abilities.js';
 import { FoeRoles } from '../src/rules/foe-roles.js';
+import { Voices } from '../src/rules/voices.js';
 import { Classes } from '../src/rules/classes.js';
 import { CombatCore } from '../src/combat/combat-core.js';
 import { Combat } from '../src/combat/combat.js';
@@ -2107,6 +2108,14 @@ off('?pirates', 'foe roles: a pack has its parts, a medic repairs a hurt packmat
   // The squad's programs can name a role.
   const ctx = { self: q, leader: q, enemies: [med, mate], allies: [] };
   assert.strictEqual(Logic.PROPS.class.get(med, ctx, 'medic'), 'medic');
+});
+
+test('voices: every wingman has a temperament, kept by its seed, and a line for every moment', () => {
+  const seen = new Set([1, 2, 3, 4, 5, 6].map(Voices.temper));
+  assert.deepStrictEqual([...seen].sort(), Object.keys(Voices.TEMPERS).sort(), 'each temperament comes up');
+  assert.strictEqual(Voices.temper(12345), Voices.temper(12345));
+  for (const t of Object.keys(Voices.TEMPERS)) for (const ev of Voices.EVENTS) for (const roll of [0, 0.5, 0.999]) assert(typeof Voices.line(t, ev, roll) === 'string', `${t} ${ev}`);
+  assert.strictEqual(Voices.line('precise', 'nonsense', 0), null);
 });
 
 off('?pirates', 'hold fire: the player keeps a full gauge until it\'s let go', () => {

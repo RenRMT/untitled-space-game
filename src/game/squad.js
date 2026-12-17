@@ -2,6 +2,7 @@
 // programs (rules/squad.js, rules/logic.js), repaired at a dock.
 // Part of the flight view; src/main.js starts it.
 
+import { Voices } from '../rules/voices.js';
 import { ArtBlueprints } from '../art/blueprints.js';
 import { CombatCore } from '../combat/combat-core.js';
 import { Flight } from '../flight/flight.js';
@@ -205,6 +206,23 @@ export function syncAllies(s) {
   }
 }
 
+// A wingman speaks (rules/voices.js), in its own temperament: one line in the event log, and not
+// more often than every BARK_GAP seconds from the whole squad (a first word on joining, and being
+// shot down, always get through). event: Voices.EVENTS; m: the member, or null for any flying one.
+export const BARK_GAP = 25;
+const bark = { at: -Infinity };
+export function squadSays(event, m = null, { force = false, chance = 1 } = {}) {
+  const who = m || activeSquad()[Math.floor(Math.random() * activeSquad().length)];
+  if (!who) return null;
+  const now = performance.now() / 1000;
+  if (!force && (now - bark.at < BARK_GAP || Math.random() >= chance)) return null;
+  const text = Voices.line(Voices.temper(who.seed), event, Math.random());
+  if (!text) return null;
+  bark.at = now;
+  notify(`${who.name}: “${text}”`, 4);
+  return text;
+}
+
 // A wingman shot down: out of the fight, back with the squad once the ship docks.
 export function wingDisabled(id) {
   const m = memberOf(id), w = wings.get(id);
@@ -214,6 +232,7 @@ export function wingDisabled(id) {
   logStep(m.id, { t: (fight.s && fight.s.t) || 0, line: -1, text: 'Disabled', target: '', hull: 0, disabled: true });
   if (w) explode(w.x, w.y, w.radius);
   notify(`${m.name} disabled · repaired at the next dock`, 3, { tone: 'warn' });
+  squadSays('down', m, { force: true });
   saveCargo();
 }
 
@@ -291,6 +310,7 @@ export function recruit(cls) {
   cargo.squad.push(m);
   buildWings();
   notify(`${m.name} joins the squad · ${Classes.CLASSES[m.cls].name}`, 3, { tone: 'good' });
+  squadSays('hired', m, { force: true });
   saveCargo();
   return true;
 }
