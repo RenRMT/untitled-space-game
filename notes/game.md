@@ -90,6 +90,12 @@ what you destroy, and push out from the safe core of your faction's space into h
   Archivist Sall, Captain Moss, Custodian Nine), and one thread runs through it: Prospector B-7, a
   Block survey drone lost past the frontier, whose transponder code the aliens play back, and
   whose flight recorder shows what it drilled into at the core.
+  Two chapters end in a choice, made as they're handed in (`choice`; kept in `cargo.world.choices`):
+  what becomes of the slavers' ledger (burn it, for the Drifters; or send it to Kade, which puts
+  Block's yards in the dock), and whose plan ends the story (Kade's: destroy the station at the
+  core; or Sall's: give B-7's recorder back). Each answer moves the factions' regard, is
+  remembered in later chapters' lines, and the second picks the last chapter, the job asked every
+  day after it (Core incursion, or Keep the quiet) and the epilogue's words.
 - **Contracts.** Every station posts combat contracts (`src/story/job-texts.js`, run by
   `src/game/jobs.js`): a raider patrol (Easy), a turret battery and a convoy escort with an ambush
   on the way (Normal), holding the station against waves with its turrets beside you (Normal or
@@ -176,8 +182,9 @@ which sites are surveyed.
 - **Wanted.** The Missions tab lists the named elite of every system visited, with its bounty or
   that it has gone to ground; the map's card for a system says the same (`wanted`, `eliteOf` in
   `src/game/traffic.js`).
-- **After the story.** With chapter 7 handed in, the Missions tab has an epilogue, and a job at
-  the core, Core incursion, is asked again each day (`AFTER` in `src/story/job-texts.js`). From
+- **After the story.** With the last chapter handed in, the Missions tab has an epilogue that says
+  how the choices went, and a job at the core, Core incursion or Keep the quiet by the ending, is
+  asked again each day (`AFTER` in `src/story/job-texts.js`). From
   the epilogue or Settings the pilot can go to a new galaxy with its level, talents, class,
   gambits and log; the ship, gear, squad and credits stay with the game left, which stays saved.
 - **Contracts can fail.** A defence with a wave out, or an escort with its ship along, fails if

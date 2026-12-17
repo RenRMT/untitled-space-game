@@ -27,7 +27,7 @@ import { programs, repairSquad } from './squad.js';
 import { SHIP, autopilot, inFight, notify, particles, setMode, ship } from './state.js';
 import { startWarp, warp } from './warp.js';
 import { SAME_PILOT, samePilotGame, world } from './world.js';
-import { storyDone } from './jobs.js';
+import { endingLines, storyDone } from './jobs.js';
 import { dockBlock } from './structures.js';
 
 // ---------- Docking: stop near a station, dock, trade, launch ----------
@@ -122,7 +122,7 @@ export function dock(station) {
     missions: {
       list: () => missionViews(station), wanted,
       // With the story told: the way on (ui/station.js epilogue).
-      storyDone, samePilot: () => { if (!window.confirm(SAME_PILOT)) return false; launch(); samePilotGame(); return true; },
+      storyDone, ending: endingLines, samePilot: () => { if (!window.confirm(SAME_PILOT)) return false; launch(); samePilotGame(); return true; },
     },
     rewards: { list: rewardViews, choose: chooseReward }, // gear rewards to choose (game/rewards.js)
     tab: null, // the last tab used

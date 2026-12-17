@@ -439,6 +439,9 @@ test('an old save: brought up to date, step by step, to gambits in place of the 
   assert.strictEqual(v25.missions['story/4/custody'].status, 'done');
   assert.strictEqual(v25.track, 'story/7/logged');
   assert.ok(game(`(() => { const d = { missions: { 'story/3/readings': { status: 'done', progress: {} } } }; CARGO_MIGRATIONS[24](d); return !d.missions['story/4/custody']; })()`), 'not reached yet: still to play');
+  // The story's choices: a game already past one went the way the story used to, with no choice.
+  assert.deepStrictEqual(game(`(() => { const d = { missions: { 'story/5/no-masters': { status: 'done', progress: {} }, 'story/8/contact': { status: 'ready', progress: {} } }, world: { daily: {} } }; CARGO_MIGRATIONS[25](d); return d.world; })()`),
+    { daily: {}, choices: { crews: 'burn' } }, 'the ledger burned; the core still to choose');
 });
 
 test('components go to their own store, even with a full hold, and stay when the ship is lost', () => {

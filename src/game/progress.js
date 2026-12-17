@@ -24,6 +24,7 @@ import { PilotLog } from '../rules/log.js';
 import { Progress } from '../rules/progress.js';
 import { addNews, applyShip, cargo, pilotLevel, saveCargo } from './cargo.js';
 import { world } from './world.js';
+import { chapterCount, storyChapters } from './jobs.js';
 import { memberOf, refreshWing } from './squad.js';
 import { fight, notify, showBanner } from './state.js';
 
@@ -78,13 +79,13 @@ export function gainXP(n, why = '') {
 
 // What the log reads from the rest of the game rather than counts itself.
 export function logContext() {
-  const G = world.galaxy, K = world.knowledge, story = cargo.board ? cargo.board.list.filter((J) => J.chapter) : []; // (not the job after the story, which repeats)
+  const G = world.galaxy, K = world.knowledge, story = storyChapters(); // (on the way the choices went; not the job after the story, which repeats)
   return {
     level: pilotLevel(),
     systems: G && K ? G.systems.filter((_, i) => K.visited(i)).length : 0, allSystems: G ? G.systems.length : 0,
     surveyed: cargo.world.surveyed.length, allSites: G ? (G.sites || []).filter((s) => Survey.has(s)).length : 0,
     elites: Object.values(cargo.world.elites).reduce((n, e) => n + (e.n || 0), 0),
-    chapters: story.filter((J) => cargo.missions.status(J.id) === 'done').length, allChapters: story.length,
+    chapters: story.filter((J) => cargo.missions.status(J.id) === 'done').length, allChapters: chapterCount(),
   };
 }
 // Milestones met and not yet paid: paid now, said, and on the next dock's news.

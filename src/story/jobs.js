@@ -452,38 +452,50 @@ const Jobs = (() => {
     }
     // The main story: its chapters in order, each in the nearest system of its level to the one
     // before (the start system for the first), started from a station there (or the nearest one).
-    let prev = null, near = galaxy.systems[0], last = null;
+    // A chapter with a `branch` is one of the ways a choice can go: it shares its number with the
+    // others for that choice, and each of them follows the chapter before them all.
+    let prev = null, near = galaxy.systems[0], n = 0, fork = null; // fork: { choice, requires, near, n }
+    const placed = new Map(); // a chapter's id -> { sys, home }, for the job after it
     JobTexts.STORY.forEach((t, i) => {
       const r = mulberry32(hashInt(base, i, 0x5709));
-      const order = galaxy.systems.filter((s) => (s.level || 1) === t.sysLevel).sort((a, b) => dist(a.origin, near.origin) - dist(b.origin, near.origin));
+      const sibling = t.branch && fork && fork.choice === t.branch.choice;
+      if (t.branch && !sibling) fork = { choice: t.branch.choice, requires: prev, near, n: n + 1 };
+      if (!t.branch) fork = null;
+      const num = t.branch ? fork.n : n + 1, requires = t.branch ? fork.requires : prev, from = t.branch ? fork.near : near;
+      const order = galaxy.systems.filter((s) => (s.level || 1) === t.sysLevel).sort((a, b) => dist(a.origin, from.origin) - dist(b.origin, from.origin));
       for (const sys of order) {
         const home = sys.stations.find((st) => st.market.type === 'capital') || sys.stations[0]
           || [...galaxy.stations].sort((a, b) => dist(a, sys.origin) - dist(b, sys.origin))[0];
         const c = places(galaxy, sys, r, takenIn(sys.index), takenIn);
         const job = make(galaxy, r, takenIn(sys.index), {
-          id: `story/${i + 1}/${t.id}`, tier: 'story', scope: 'story', scopeName: `Chapter ${i + 1}`, from: t.from, faction: t.giver,
+          id: `story/${num}/${t.id}`, tier: 'story', scope: 'story', scopeName: `Chapter ${num}`, from: t.from, faction: t.giver,
           system: null, anchor: { x: home.x, y: home.y, system: home.system }, write: t.write({ ...c, home, owner: Factions.get(t.giver) }),
         });
         if (!job) continue;
-        Object.assign(job, { chapter: i + 1, level: t.level, requires: prev });
+        Object.assign(job, { chapter: num, level: t.level, requires }, t.choice ? { choice: t.choice } : {}, t.branch ? { branch: t.branch } : {});
         add(job);
-        prev = job.id;
-        near = sys;
-        last = { sys, home };
+        n = num;
+        if (!t.branch) { prev = job.id; near = sys; }
+        placed.set(job.id, { sys, home });
         break;
       }
     });
     // After the last chapter (JobTexts.AFTER): one more job where the story ended, offered once the
-    // story is done and again the day after each time it's handed in (`repeat`: game/jobs.js).
-    if (last && prev && JobTexts.STORY.length) {
-      const t = JobTexts.AFTER, r = mulberry32(hashInt(base, 0xaf7e, 0x5709)), { sys, home } = last;
+    // story is done and again the day after each time it's handed in (`repeat`: game/jobs.js); one
+    // for each ending, after the last chapter of that ending.
+    const finals = list.filter((j) => j.chapter && j.chapter === n);
+    const same = (a, b) => (!a && !b) || (a && b && a.choice === b.choice && a.pick === b.pick);
+    JobTexts.AFTER.forEach((t, k) => {
+      const end = finals.find((j) => same(j.branch, t.branch));
+      if (!end) return;
+      const r = mulberry32(hashInt(base, 0xaf7e + k, 0x5709)), { sys, home } = placed.get(end.id);
       const c = places(galaxy, sys, r, takenIn(sys.index), takenIn);
       const job = make(galaxy, r, takenIn(sys.index), {
         id: `story/after/${t.id}`, tier: 'story', scope: 'story', scopeName: 'After the story', from: t.from, faction: t.giver,
         system: null, anchor: { x: home.x, y: home.y, system: home.system }, write: t.write({ ...c, home, owner: Factions.get(t.giver) }),
       });
-      if (job) add(Object.assign(job, { level: t.level, requires: prev, repeat: true }));
-    }
+      if (job) add(Object.assign(job, { level: t.level, requires: end.id, repeat: true }, t.branch ? { branch: t.branch } : {}));
+    });
     return { list, byId: Object.fromEntries(list.map((j) => [j.id, j])) };
   }
 

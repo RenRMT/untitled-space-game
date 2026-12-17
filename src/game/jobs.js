@@ -382,19 +382,38 @@ const crewCulture = (crew) => (crew.culture === 'pirates' ? world.cultures.pirat
 // Whether a job is open to take: a situation's not withdrawn; a story chapter once the one before is
 // done and the pilot has reached its level.
 export function available(J) {
+  if (!chosen(J.branch)) return false;
   if (J.requires && log().status(J.requires) !== 'done') return false;
   if (J.level && pilotLevel() < J.level) return false;
   return !withdrawn(J);
 }
+// The story's choices (story/job-texts.js `choice`), as made: { [choice id]: the option's value },
+// kept in cargo.world.choices. A chapter or job with a `branch` is offered only on the way it names.
+export const choices = () => cargo.world.choices || (cargo.world.choices = {});
+export const chosen = (branch) => !branch || choices()[branch.choice] === branch.pick;
+// Lines said the way a choice went ({ text, choice, pick }: story/job-texts.js), the rest as they are.
+export const choiceLines = (list) => (list || []).filter((l) => typeof l === 'string' || !l.choice || choices()[l.choice] === l.pick)
+  .map((l) => (typeof l === 'string' || !l.choice ? l : l.text));
 // The next story chapter, while the pilot is short of its level (shown, but not yet offered).
-export const waitingChapter = () => cargo.board?.list.find((J) => J.tier === 'story' && log().status(J.id) === 'offered'
+export const waitingChapter = () => cargo.board?.list.find((J) => J.tier === 'story' && chosen(J.branch) && log().status(J.id) === 'offered'
   && (!J.requires || log().status(J.requires) === 'done') && J.level && pilotLevel() < J.level) || null;
 // Contracts (station jobs) are offered again the day after they're handed in (cargo.world.daily:
 // { [id]: the day it was done }).
-// The story told: every chapter handed in (the job after it, which repeats, isn't one).
+// The story told: every chapter on the way the choices went handed in (the job after it, which
+// repeats, isn't one). storyChapters: those chapters, one for each number.
+export const storyChapters = () => (cargo.board ? cargo.board.list.filter((J) => J.chapter && chosen(J.branch)) : []);
+export const chapterCount = () => new Set((cargo.board ? cargo.board.list : []).filter((J) => J.chapter).map((J) => J.chapter)).size;
+// How the story ended, the way the choices went, for the epilogue (ui/station.js).
+export function endingLines() {
+  const c = choices();
+  return [
+    c.core === 'return' ? 'The band at the core is quiet. Archivist Sall still listens to it every night, in case it asks again.' : 'The station at the core is wreckage. Their ships still come, fewer each time, and Kade still calls it security.',
+    c.crews === 'wedge' ? 'The yards in the slavers\' ledger are answering to Wedge courts. Varga\'s name is not on the list; Varga made sure of it.' : 'The crews from the slavers\' ledger are somewhere past the frontier, free, with no names on any record.',
+  ];
+}
 export function storyDone() {
-  const chapters = cargo.board ? cargo.board.list.filter((J) => J.chapter) : [];
-  return chapters.length > 0 && chapters.every((J) => log().status(J.id) === 'done');
+  const chapters = storyChapters();
+  return chapters.length > 0 && new Set(chapters.map((J) => J.chapter)).size === chapterCount() && chapters.every((J) => log().status(J.id) === 'done');
 }
 export function reopenDaily() {
   const today = Vendor.day(Clock.now());
@@ -463,7 +482,12 @@ export function jobViews(station) {
     const where = handIn && stationByKey(handIn);
     out.push({
       id: J.id, title: J.title, from: J.from, face: giverFace(J), status, here, story: J.tier === 'story', tier: `${Jobs.TIERS[J.tier].label}${J.difficulty ? ` · ${Jobs.DIFFICULTY[J.difficulty].label}` : ''}`,
-      lines: Missions.lines(lines, L, J.id),
+      lines: Missions.lines(choiceLines(lines), L, J.id),
+      // A chapter that ends in a choice: made as it's handed in (completeJob).
+      choice: status === 'ready' && J.choice ? {
+        ask: J.choice.ask,
+        options: J.choice.options.map((o) => ({ value: o.value, label: o.label, note: o.note, regard: regardText(o.regard) })),
+      } : null,
       objectives: L.objectives(J.id),
       provided: status !== 'done' ? J.provided : null,
       reward: J.rewardText,
@@ -471,13 +495,15 @@ export function jobViews(station) {
       note: status === 'offered' && J.handIn ? `Handed in at ${stationByKey(J.handIn)?.name || 'its destination'}.` : null,
       handIn: where ? where.name : null,
       tracked: trackedJob() === J.id,
-      accept: () => acceptJob(J.id, st.key), complete: () => completeJob(J.id),
+      accept: () => acceptJob(J.id, st.key), complete: (pick) => completeJob(J.id, pick),
       abandon: live(J.id) ? () => abandonJob(J.id) : null,
       track: live(J.id) ? () => { cargo.track = J.id; saveCargo(); } : null,
     });
   }
   return out;
 }
+// An option's regard in words: "Regard +4 with Wedge · Regard −2 with Shard".
+const regardText = (regard) => Object.entries(regard || {}).map(([f, d]) => `Regard ${d > 0 ? '+' : '−'}${Math.abs(d)} with ${Factions.get(f)?.name || f}`).join(' · ');
 // Accepting: tracked on the map from now on; docked at a station its first step stops at, that
 // counts at once.
 export function acceptJob(id, at) {
@@ -488,9 +514,18 @@ export function acceptJob(id, at) {
 }
 // Handing in: the goods a bring step asked for leave the hold; then the pay, the gear and the
 // factions' regard (rules/reputation.js).
-export function completeJob(id) {
+export function completeJob(id, pick = null) {
   const J = jobOf(id);
   if (!J || log().status(id) !== 'ready') return;
+  // A chapter that ends in a choice is handed in with it: the way it went is kept, and each
+  // faction's regard moves as the option says.
+  const option = J.choice ? J.choice.options.find((o) => o.value === pick) : null;
+  if (J.choice && !option) return;
+  if (option) {
+    choices()[J.choice.id] = option.value;
+    for (const [f, d] of Object.entries(option.regard || {})) Reputation.change(cargo.rep, f, d);
+    addNews(`${J.title} · ${option.label}`, 'missions');
+  }
   for (const s of J.steps) {
     if (s.type !== 'bring') continue;
     for (let n = 0; n < s.n; n++) {

@@ -867,6 +867,7 @@ const StationMenu = (() => {
     const goals = m.status === 'done' ? [] : m.objectives;
     const accept = m.status === 'offered' && m.here && m.accept;
     const complete = m.status === 'ready' && m.here && m.complete;
+    const choose = complete && m.choice;
     return {
       title: m.title, kicker: S.badge, kickerColor: S.color, tall: true,
       body: [
@@ -884,10 +885,14 @@ const StationMenu = (() => {
           m.provided ? Kit.infoTile({ code: 'PRV', label: 'Provided', text: m.provided }) : null,
           Kit.infoTile({ code: 'RWD', label: m.status === 'done' ? 'Paid' : 'Reward', text: m.pays ? [payLine(m), m.pays.also?.length ? h('span', { class: 'st-also' }, m.pays.also.join(' · ')) : null] : m.reward, tone: 'var(--new)' })),
         m.note && m.status === 'done' ? Kit.callout(m.note) : m.note && m.status === 'offered' ? h('p', { class: 'ui-note' }, m.note) : null,
+        // A chapter that ends in a choice (game/jobs.js): the question, and what each answer means.
+        choose ? [h('span', { class: 'ui-label' }, 'Your call'), h('p', { class: 'st-ask' }, m.choice.ask),
+          h('div', { class: 'ui-list' }, m.choice.options.map((o) => Kit.infoTile({ code: 'MSN', label: o.label, text: [o.note, o.regard ? h('span', { class: 'st-also' }, o.regard) : null] })))] : null,
       ],
       foot: [
         accept ? Kit.button('Accept mission', act(() => m.accept()), { kind: 'primary', lg: true, wide: true }) : null,
-        complete ? Kit.button('Complete mission', act(() => m.complete()), { kind: 'good', lg: true, wide: true }) : null,
+        choose ? m.choice.options.map((o) => Kit.button(o.label, act(() => m.complete(o.value)), { kind: 'good', lg: true, wide: true, aria: `Complete the mission: ${o.label}` }))
+          : complete ? Kit.button('Complete mission', act(() => m.complete()), { kind: 'good', lg: true, wide: true }) : null,
         m.status === 'ready' && !complete ? h('p', { class: 'ui-note' }, `Hand it in at ${m.handIn || m.from}.`) : null,
         m.status === 'active' ? h('p', { class: 'ui-note' }, m.note ? `Launch to continue. ${m.note}` : 'Launch to continue.') : null,
         m.track || m.abandon ? h('div', { class: 'st-acts' },
@@ -928,6 +933,7 @@ const StationMenu = (() => {
   function epilogue() {
     if (!ctx.missions.storyDone || !ctx.missions.storyDone()) return null;
     return section('Epilogue', fold('epilogue', 'The story is told', [
+      (ctx.missions.ending ? ctx.missions.ending() : []).map((text) => h('p', { class: 'ui-note' }, text)),
       h('p', { class: 'ui-note' }, 'You flew all the way in. This galaxy stays open: its contracts, the wanted, the sites not yet surveyed, and the core, where they ask again every day.'),
       h('p', { class: 'ui-note' }, 'Or take this pilot to a galaxy no one has charted. Level, talents and gambits go along; the ship, its gear, the squad and the credits stay here.'),
       Kit.button('New galaxy, same pilot', () => ctx.missions.samePilot(), { wide: true, kind: 'ghost', aria: 'Start a new galaxy with this pilot' }),

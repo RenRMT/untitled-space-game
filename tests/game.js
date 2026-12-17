@@ -3326,7 +3326,8 @@ test('jobs: every station posts contracts: raiders, a battery, an outpost (here 
         }
         for (const s of j.steps.filter((x) => x.type === 'take')) for (const it of s.items) assert(Goods.type(it.kind), `${where}: ${j.id}: ${it.kind}`);
       }
-      const texts = [j.title, j.rewardText, ...j.briefing, ...j.debrief, ...j.steps.map((s) => s.label)];
+      const said = (l) => (typeof l === 'string' ? l : l.text); // (a line said only the way a story choice went: { text, choice, pick })
+      const texts = [j.title, j.rewardText, ...j.briefing.map(said), ...j.debrief.map(said), ...j.steps.map((s) => s.label)];
       for (const t of texts) assert(typeof t === 'string' && t && !/undefined|null|NaN|\[object/.test(t), `${where}: ${t}`);
       for (const s of j.steps) {
         if (s.type === 'assault') {
@@ -4046,29 +4047,42 @@ test('progress: levels from experience, less for easy kills, talents by level an
   assert.deepStrictEqual([1, 9, 10, 19, 20].map(Progress.lineBonus), [0, 0, 1, 1, 2]);
 });
 
-test('the main story: nine chapters, told by a cast of five, each after the last and at a higher level, further out, ending at the core; contracts repeat', () => {
+test('the main story: nine chapters, told by a cast of five, each after the last and at a higher level, further out, ending at the core in one of two ways; contracts repeat', () => {
   for (const seed of [1, 7, 42]) {
-    const g = Galaxy.generate(seed), B = Jobs.board(g), story = B.list.filter((j) => j.chapter); // (the job after the story has no chapter: its own test)
+    const g = Galaxy.generate(seed), B = Jobs.board(g), story = B.list.filter((j) => j.chapter); // (the jobs after the story have no chapter: their own test)
     assert.strictEqual(story.length, JobTexts.STORY.length, `seed ${seed}: every chapter placed`);
-    story.forEach((j, i) => {
+    const main = story.filter((j) => !j.branch), ends = story.filter((j) => j.branch);
+    main.forEach((j, i) => {
       assert.strictEqual(j.chapter, i + 1);
-      assert.strictEqual(j.requires, i ? story[i - 1].id : null, 'each after the one before');
-      if (i) assert.ok(j.level > story[i - 1].level, 'at a higher level');
+      assert.strictEqual(j.requires, i ? main[i - 1].id : null, 'each after the one before');
+      if (i) assert.ok(j.level > main[i - 1].level, 'at a higher level');
+    });
+    for (const j of story) {
       assert.ok(Number.isFinite(j.reward.credits) && j.reward.credits > 0, `${j.id} pays (${j.reward.credits})`);
       assert.ok(Jobs.offeredAt(j, g.stations[0]), 'offered at any station');
-    });
-    assert.ok(story.slice(1).every((j, i) => j.level - story[i].level <= 3), 'never more than three levels between chapters');
+    }
+    assert.ok(main.slice(1).every((j, i) => j.level - main[i].level <= 3), 'never more than three levels between chapters');
     assert.ok(story.every((j) => Object.values(JobTexts.CAST).includes(j.from)), 'each told by one of the cast');
-    const last = story.at(-1);
-    assert.ok(last.systems.every((k) => g.systems[k].level === 5), 'the last at the core');
-    assert.ok(story.at(-1).reward.credits > story[0].reward.credits * 5, 'pays far more by the end');
+    // Two chapters end in a choice; the second decides the last chapter: one of two, after the same one.
+    assert.deepStrictEqual(story.filter((j) => j.choice).map((j) => j.choice.id), ['crews', 'core']);
+    const fork = story.find((j) => j.choice?.id === 'core');
+    assert.deepStrictEqual(ends.map((j) => j.branch.pick).sort(), fork.choice.options.map((o) => o.value).sort(), 'a last chapter for each way');
+    for (const last of ends) {
+      assert.ok(last.chapter === main.length + 1 && last.requires === fork.id && last.level > fork.level, 'both after the choice');
+      assert.ok(last.systems.every((k) => g.systems[k].level === 5), 'the last at the core');
+      assert.ok(last.reward.credits > story[0].reward.credits * 5, 'pays far more by the end');
+    }
+    for (const j of story.filter((x) => x.choice)) for (const o of j.choice.options) assert.ok(o.label && o.note && Object.keys(o.regard).length, `${j.id}: ${o.value} says what it means`);
     assert.ok(B.list.some((j) => j.id.endsWith('/convoy') && j.escort && j.handIn), `seed ${seed}: convoys, handed in where they deliver`);
-    // After the story: one job more, where it ended, that repeats.
+    // After the story: one job more for each ending, where it ended, that repeats.
     const after = B.list.filter((j) => j.tier === 'story' && !j.chapter);
-    assert.strictEqual(after.length, 1, `seed ${seed}: one job after the story`);
-    assert.ok(after[0].repeat && after[0].requires === last.id && after[0].level === last.level, 'once the last chapter is done, and asked again');
-    assert.ok(after[0].systems.every((k) => g.systems[k].level === 5) && after[0].difficulty === 'elite', 'an Elite fight at the core');
-    assert.ok(after[0].reward.credits > 0 && Jobs.offeredAt(after[0], g.stations[0]));
+    assert.strictEqual(after.length, ends.length, `seed ${seed}: one job after each ending`);
+    for (const a of after) {
+      const end = ends.find((j) => j.id === a.requires);
+      assert.ok(end && a.branch.pick === end.branch.pick && a.repeat && a.level === end.level, 'once its last chapter is done, and asked again');
+      assert.ok(a.systems.every((k) => g.systems[k].level === 5) && a.difficulty === 'elite', 'an Elite fight at the core');
+      assert.ok(a.reward.credits > 0 && Jobs.offeredAt(a, g.stations[0]));
+    }
   }
   // A done contract can be reopened (the next day: game/jobs.js); its next attempt starts afresh.
   const g = Galaxy.generate(1), B = Jobs.board(g), J = B.list.find((j) => j.tier === 'station'), log = Missions.create(null, B.byId);

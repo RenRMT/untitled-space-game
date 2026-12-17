@@ -217,6 +217,16 @@ const CARGO_MIGRATIONS = [
     }
     if (typeof d.track === 'string' && MOVED[d.track]) d.track = MOVED[d.track];
   },
+  // 26. The story's choices (story/job-texts.js `choice`, kept in world.choices): a game already
+  //     past one went the way the story used to go, with no choice: the ledger burned with the
+  //     outpost, and Kade's plan for the core.
+  (d) => {
+    const done = (id) => d.missions?.[id]?.status === 'done';
+    d.world = d.world && typeof d.world === 'object' ? d.world : {};
+    const c = d.world.choices = d.world.choices && typeof d.world.choices === 'object' ? d.world.choices : {};
+    if (done('story/5/no-masters')) c.crews ||= 'burn';
+    if (done('story/8/contact')) c.core ||= 'strike';
+  },
 ];
 // The stock a save from before stations kept their own had (migration 20): the waystation's.
 const HOME_STOCK = '*home';

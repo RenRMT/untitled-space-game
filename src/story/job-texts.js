@@ -182,7 +182,17 @@ const JobTexts = (() => {
   // The thread: Prospector B-7, a Block survey drone lost past the frontier, which drilled into
   // something at the core that was not rock. The raiders pushed inward, the signal, the ships
   // nobody has a word for: all of it follows from that, and each chapter shows a little more.
-  //   STORY: [{ id, level, sysLevel, giver, from, write(c) }]
+  // Two chapters end in a choice, made as they're handed in (`choice`: game/jobs.js completeJob):
+  // what becomes of the slavers' ledger (crews: burn it with the outpost, for the Drifters; or send
+  // it to Wedge, which puts Block's yards in the dock), and whose plan the last chapter follows
+  // (core: Kade's, to destroy the station at the core; or Sall's, to give back what B-7 took).
+  // Each option moves the factions' regard (`regard`); the first is answered in the lines of later
+  // chapters, the second decides the last chapter itself (`branch`: two chapters 9, one offered)
+  // and the job that comes after it.
+  // A line may be { text, choice, pick }: said only once that choice was made that way.
+  //   STORY: [{ id, level, sysLevel, giver, from, write(c), choice?, branch?: { choice, pick } }]
+  //   choice: { id, ask, options: [{ value, label, note, regard: { [faction]: d } }] }
+  const when = (choice, pick, text) => ({ text, choice, pick });
   const CAST = {
     wedge: 'Director Anselm Kade, Wedge Security',
     block: 'Supervisor Ilse Varga, Block yards',
@@ -249,8 +259,17 @@ const JobTexts = (() => {
           name: 'No masters', difficulty: 'hard',
           briefing: ['Moss. You want to know about the strange ships, and about Varga\'s drone. I know. I\'ll tell you, too, once you\'ve done something for me.', `There's an outpost ${where(at)}. A crew that sells other crews to the Block yards. Burn it. Nobody owns anybody out here.`],
           steps: [assault(at, 'Destroy the slavers\' outpost', { outpost: true, turrets: 3, guards: 3 })],
-          debrief: ['Good. Those crews are free now, and free to starve if they like. That\'s the deal out here.', 'Your drone came through here a year back. Full hold of core samples, flying inward, not out. Varga\'s people paid us not to log it. The strange ships started a few weeks later. They come from the deep systems, past the androids\' stations.'],
+          report: ['Burned. And look what didn\'t: their ledger. Every crew they sold, and every Block yard that paid for one.', 'Kade would hang half of Varga\'s supervisors with that. Or it goes in the fire, and the crews go free with no names on any record. Your call. You flew it.'],
+          debrief: [when('crews', 'burn', 'Good. No names, no records. Those crews are free now, and free to starve if they like. That\'s the deal out here.'), when('crews', 'wedge', 'Kade\'s, then. The crews are on a Wedge register now: safe, and owned by a different kind of paper. I won\'t forget it.'),
+            'Your drone came through here a year back. Full hold of core samples, flying inward, not out. Varga\'s people paid us not to log it. The strange ships started a few weeks later. They come from the deep systems, past the androids\' stations.'],
         };
+      },
+      choice: {
+        id: 'crews', ask: 'The slavers\' ledger names every Block yard that bought a crew. What becomes of it?',
+        options: [
+          { value: 'burn', label: 'Burn it', note: 'The crews go free, with no names on record. Moss keeps her word.', regard: { drifter: 4, wedge: -2 } },
+          { value: 'wedge', label: 'Send it to Kade', note: 'The yards that bought crews answer for it. Block will remember.', regard: { wedge: 4, block: -3, drifter: -2 } },
+        ],
       },
     },
     {
@@ -259,7 +278,9 @@ const JobTexts = (() => {
         const at = c.space(c.home, 7000, 15000);
         return at && {
           name: 'Write-off', difficulty: 'hard',
-          briefing: ['Varga. You have been asking about B-7. Stop asking, and fetch it.', `Its flight recorder is still pinging ${where(at)}. The recorder is Block property, and so is everything on it. Recover it before Moss sells it, or Kade seizes it.`, 'You will not read it. You will be paid not to.'],
+          briefing: ['Varga. You have been asking about B-7. Stop asking, and fetch it.',
+            when('crews', 'wedge', 'Kade\'s auditors are in my yards because of a ledger you handed him. I have not forgotten it. Neither will my accountants. You will still do this, because you want to know.'),
+            when('crews', 'burn', 'Moss tells anyone who\'ll listen that you burned a ledger with my yards\' names in it. It saved us an audit. Do not expect thanks; expect work.'), `Its flight recorder is still pinging ${where(at)}. The recorder is Block property, and so is everything on it. Recover it before Moss sells it, or Kade seizes it.`, 'You will not read it. You will be paid not to.'],
           steps: [go([at], 'Find B-7\'s beacon'), fight(at, 3, 'Drive off what is guarding it', { crew: 'aliens', say: ['The beacon isn\'t alone. Something has been sitting on it, and it doesn\'t answer on any band.'], twist: true }), take([at], 'B-7 flight recorder', 'electronics', 'Recover the flight recorder', { spread: 0 })],
           debrief: ['Recorder received. Its contents are proprietary. Payment has cleared.', 'You read it anyway. B-7 drilled for eleven days into something at the galactic core that was not rock. On the twelfth day the drill came back up warm, and the first of the strange ships left the core.'],
         };
@@ -273,7 +294,7 @@ const JobTexts = (() => {
           name: 'Logged, not reported', difficulty: 'hard',
           briefing: ['Custodian Nine. Correct. The vessels have passed this system four hundred and twelve times. Each passage is logged.', 'No one asked for the logs. Reporting is not our function. Neither is preventing.', `You may take the logs from the relay ${where(at)}. Whether you are able to is not our concern.`],
           steps: [go([at], 'Recover the logs from the relay'), fight(at, 3, 'Survive the scouts', { crew: 'aliens', say: ['The relay is being watched. Contacts closing, and they don\'t answer on any band.'], twist: true })],
-          debrief: ['The logs are yours. The first passage is logged two hundred and eleven days ago: the day after a Block drone passed this relay going inward. We note the correlation. We do not assess it.', 'The passages have grown more frequent. Every one points the same way: inward, to the galactic core.'],
+          debrief: [when('crews', 'burn', 'Captain Moss asked that we log you as a friend of the Drifters. We do not log friendship. We have logged the request.'), 'The logs are yours. The first passage is logged two hundred and eleven days ago: the day after a Block drone passed this relay going inward. We note the correlation. We do not assess it.', 'The passages have grown more frequent. Every one points the same way: inward, to the galactic core.'],
         };
       },
     },
@@ -285,12 +306,21 @@ const JobTexts = (() => {
           name: 'Contact', difficulty: 'elite',
           briefing: ['Sall. Kade can seal what he likes; the observatory never stopped listening. They are not raiders. They are not anything we have a word for.', `One of their ships holds still ${where(at)}, as if waiting. Go to it. Record everything. If it speaks, listen. If it fires, survive.`, 'We would give anything to understand them. Do not make us give you.'],
           steps: [go([at], 'Approach the waiting ship'), fight(at, 4, 'Survive the encounter', { crew: 'aliens', up: 1, say: ['It answered. Not with words. Every gun it has.'], twist: true })],
-          debrief: ['We have the recording. It is not a language. It is B-7\'s transponder code, played back at us, faster each time, from every ship at once. A question, perhaps. Is this yours?', 'Kade wants to end it at the source, at the core. For once, Varga agrees, and the council will not let Shard be left out.'],
+          report: ['We have the recording. It is not a language. It is B-7\'s transponder code, played back at us, faster each time, from every ship at once. A question, perhaps. Is this yours?', 'Kade wants to end it at the source and break the station at the core. Varga agrees, for once. I want to answer the question: take B-7\'s recorder back to where it drilled, and see what they do. Only one of us can have you.'],
+          debrief: [when('core', 'strike', 'Kade\'s plan, then. I will pray, in my way, that the question did not matter.'), when('core', 'return', 'Thank you. Varga will call it theft and Kade will call it treason. They will both be watching to see if it works.'),
+            'Whatever you find at the core, record it. Someone should understand this, even if it is too late.'],
         };
+      },
+      choice: {
+        id: 'core', ask: 'Kade wants the station at the core destroyed. Sall wants B-7\'s recorder given back. Whose plan do you fly?',
+        options: [
+          { value: 'strike', label: 'Kade\'s: break the station', note: 'End it at the source. Wedge and Block stand behind you; Shard will not forgive it soon.', regard: { wedge: 4, block: 3, shard: -3 } },
+          { value: 'return', label: 'Sall\'s: give back what was taken', note: 'Answer the question. Shard and the Androids approve; Wedge calls it a betrayal.', regard: { shard: 4, android: 3, wedge: -3, block: -2 } },
+        ],
       },
     },
     {
-      id: 'the-core', level: 24, sysLevel: 5, giver: 'wedge', from: CAST.wedge,
+      id: 'the-core', level: 24, sysLevel: 5, giver: 'wedge', from: CAST.wedge, branch: { choice: 'core', pick: 'strike' },
       write: (c) => {
         const at = c.space(c.sys.origin, 8000, 20000);
         return at && {
@@ -301,22 +331,49 @@ const JobTexts = (() => {
         };
       },
     },
+    {
+      id: 'return', level: 24, sysLevel: 5, giver: 'shard', from: CAST.shard, branch: { choice: 'core', pick: 'return' },
+      write: (c) => {
+        const at = c.space(c.sys.origin, 8000, 20000), gate = at && c.space(at, 5000, 9000);
+        return gate && {
+          name: 'Return to sender', difficulty: 'elite',
+          briefing: ['Sall. The recorder is aboard. Varga has reported it stolen; Kade has not stopped you, which is as close to a blessing as he gives.', `Their station ${where(at)} is where B-7 drilled. Fly to it and hold still before it while it reads what you carry. Do not fire on the station. Whatever else fires on you is fair.`, 'Not all of them will want to listen. Neither did we.'],
+          steps: [go([gate], 'Fly in toward the core'), fight(gate, 4, 'Survive the ships that will not listen', { crew: 'aliens', up: 1, say: ['Contacts, and they are not waiting to be asked. Get through them.'], twist: true }), go([at], 'Hold before the station while it reads the recorder')],
+          debrief: ['It took the recorder. Every ship at the core turned from us at once, and the signal stopped. For the first time in two hundred days, the band is quiet.', 'Kade calls it surrender. Varga calls it a write-off. Sall calls it a conversation. Moss calls it none of her business, and Nine has logged it.', 'You flew all of it, and you chose how it ended. The galaxy knows your name.'],
+        };
+      },
+    },
   ];
 
-  // After the story: the one job that follows its last chapter, at the core, and is asked again
-  // every day (story/jobs.js `repeat`), so the end of the story isn't the end of the fights worth having.
-  const AFTER = {
-    id: 'incursion', level: 24, giver: 'wedge', from: CAST.wedge,
-    write: (c) => {
-      const at = c.space(c.sys.origin, 8000, 20000);
-      return at && {
-        name: 'Core incursion', difficulty: 'elite',
-        briefing: ['Paused, then. Their ships are gathering at the core again: fewer than before, in the same formations.', `A wing of them holds ${where(at)}. Break it before it grows.`, 'We will ask again tomorrow, pilot, and the day after. So will they.'],
-        steps: [fight(at, 4, 'Break the alien wing', { crew: 'aliens', up: 1 })],
-        debrief: ['Broken, for today. The core is quiet.', 'Come back tomorrow. They will.'],
-      };
+  // After the story: the job that follows its last chapter, at the core, and is asked again every
+  // day (story/jobs.js `repeat`), so the end of the story isn't the end of the fights worth having:
+  // one for each ending (`branch`, as the last chapter's).
+  const AFTER = [
+    {
+      id: 'incursion', level: 24, giver: 'wedge', from: CAST.wedge, branch: { choice: 'core', pick: 'strike' },
+      write: (c) => {
+        const at = c.space(c.sys.origin, 8000, 20000);
+        return at && {
+          name: 'Core incursion', difficulty: 'elite',
+          briefing: ['Paused, then. Their ships are gathering at the core again: fewer than before, in the same formations.', `A wing of them holds ${where(at)}. Break it before it grows.`, 'We will ask again tomorrow, pilot, and the day after. So will they.'],
+          steps: [fight(at, 4, 'Break the alien wing', { crew: 'aliens', up: 1 })],
+          debrief: ['Broken, for today. The core is quiet.', 'Come back tomorrow. They will.'],
+        };
+      },
     },
-  };
+    {
+      id: 'quiet', level: 24, giver: 'shard', from: CAST.shard, branch: { choice: 'core', pick: 'return' },
+      write: (c) => {
+        const at = c.space(c.sys.origin, 8000, 20000);
+        return at && {
+          name: 'Keep the quiet', difficulty: 'elite',
+          briefing: ['The core is quiet, and everyone with a drill has noticed. Salvagers are flying in to strip what B-7 left behind.', `A crew is working ${where(at)}. Turn them back before they cut into anything. If anyone drills there again, we start over.`, 'We will ask again tomorrow. There is always someone with a drill.'],
+          steps: [fight(at, 4, 'Turn back the salvagers', { up: 1 })],
+          debrief: ['Turned back, for today. The band is still quiet.', 'Come back tomorrow. They will.'],
+        };
+      },
+    },
+  ];
 
   return { STATION, SITUATION, FACTION, CONTRACTS, CAST, STORY, AFTER, forStation, forHook, forFaction, go, fight, take, bring, mine, gas, assault, defend };
 })();

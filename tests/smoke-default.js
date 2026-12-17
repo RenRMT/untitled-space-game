@@ -226,8 +226,8 @@ test('traffic: freighters ply between stations, patrols circle them and join a f
 test('the main story: chapter 1 at any station from the start; the next waits for its level; a contract is posted again the next day', () => {
   if (game('!!docked')) game('launch()');
   game(`globalThis.__T = Date.UTC(2026, 10, 8, 12); Clock.now = () => __T; dock(startStation()); StationMenu.showTab('missions')`);
-  const ch = game(`cargo.board.list.filter((j) => j.chapter).map((j) => j.id)`);
-  assert.strictEqual(ch.length, 9, 'nine chapters');
+  const ch = game(`cargo.board.list.filter((j) => j.chapter && !j.branch).map((j) => j.id)`);
+  assert.strictEqual(game('chapterCount()'), 9, 'nine chapters');
   assert.match(onStation(), /Chapter 1: Papers in order/, 'chapter 1, offered here');
   assert.doesNotMatch(onStation(), /Chapter 2/, 'not chapter 2 yet');
   // Chapter 1 done: chapter 2 shows, waiting for level 3.
@@ -246,6 +246,39 @@ test('the main story: chapter 1 at any station from the start; the next waits fo
   assert.strictEqual(game('cargo.missions.status(__c.id)'), 'offered', 'posted again the next day');
   game(`cargo.pilot.xp = __xp; applyShip(); Clock.now = () => Date.now(); launch()`);
   browser.frames(2);
+});
+
+test('the story\'s choices: made as a chapter is handed in, they move regard, change later lines and pick the last chapter', () => {
+  if (game('!!docked')) game('launch()');
+  game(`globalThis.__was = { missions: JSON.stringify(cargo.missions.save()), xp: cargo.pilot.xp, rep: JSON.stringify(cargo.rep), track: cargo.track };
+    cargo.pilot.xp = 0; for (let k = 1; k < 24; k++) cargo.pilot.xp += Progress.toNext(k); applyShip();
+    globalThis.__ch = (id) => cargo.board.list.find((j) => j.chapter && j.id.endsWith('/' + id));
+    globalThis.__upTo = (id) => { for (const J of storyChapters().filter((j) => j.chapter < __ch(id).chapter)) { if (cargo.missions.status(J.id) === 'offered') cargo.missions.accept(J.id, startStation().key); if (cargo.missions.status(J.id) !== 'done') cargo.missions.finish(J.id); }
+      const J = __ch(id); cargo.missions.accept(J.id, startStation().key); for (const o of J.objectives) cargo.missions.set(J.id, o.id, o.need || 1); return J.id; };
+    globalThis.__view = (id) => jobViews(startStation()).find((m) => m.id === id);`);
+  const ledger = game(`__upTo('no-masters')`);
+  assert.strictEqual(game(`cargo.missions.status('${ledger}')`), 'ready');
+  assert.strictEqual(game(`__view('${ledger}').choice.options.length`), 2, 'the question, and its two answers');
+  game(`__view('${ledger}').complete()`);
+  assert.strictEqual(game(`cargo.missions.status('${ledger}')`), 'ready', 'not handed in without an answer');
+  const wedge = game(`Reputation.regard(cargo.rep, 'wedge')`);
+  game(`__view('${ledger}').complete('wedge')`);
+  assert.strictEqual(game(`cargo.missions.status('${ledger}')`), 'done');
+  assert.strictEqual(game('choices().crews'), 'wedge', 'the way it went, kept');
+  assert.ok(game(`Reputation.regard(cargo.rep, 'wedge')`) > wedge, 'Wedge thinks better of you');
+  assert.match(game(`__view('${ledger}').lines.join(' ')`), /Kade's, then/, 'the debrief answers it');
+  assert.match(game(`__view(__ch('write-off').id).lines.join(' ')`), /auditors/, 'and a later chapter remembers it');
+  // The second choice picks the last chapter, and the job after it.
+  const contact = game(`__upTo('contact')`);
+  game(`__view('${contact}').complete('return')`);
+  assert.ok(game(`!available(__ch('the-core')) && available(__ch('return'))`), 'Sall\'s ending, not Kade\'s');
+  assert.ok(!game('storyDone()'));
+  game(`cargo.missions.accept(__ch('return').id, startStation().key); cargo.missions.finish(__ch('return').id)`);
+  assert.ok(game('storyDone()'), 'told, the way it went');
+  assert.ok(game(`available(cargo.board.byId['story/after/quiet']) && !available(cargo.board.byId['story/after/incursion'])`), 'the job after it, for that ending');
+  assert.match(game('endingLines().join(" ")'), /quiet.*Wedge courts/s, 'the epilogue says how it ended');
+  game(`cargo.missions = Missions.create(JSON.parse(__was.missions), cargo.board.byId); cargo.world.choices = {}; cargo.rep = Reputation.read(JSON.parse(__was.rep));
+    cargo.pilot.xp = __was.xp; cargo.track = __was.track; applyShip()`);
 });
 
 test('the gate jumps the ship to the next system, with no story step first', () => {
@@ -703,7 +736,7 @@ test('the story told: an epilogue on Missions, a job at the core that repeats, a
   assert.ok(!game('storyDone()'), 'not yet');
   const after = game(`cargo.board.list.find((j) => j.repeat).id`);
   assert.ok(!game(`available(jobOf('${after}'))`), 'the job after the story waits for it');
-  game(`for (const J of cargo.board.list.filter((j) => j.chapter)) { if (cargo.missions.status(J.id) === 'offered') cargo.missions.accept(J.id, startStation().key); cargo.missions.finish(J.id); }`);
+  game(`choices().core = 'strike'; for (const J of storyChapters()) { if (cargo.missions.status(J.id) === 'offered') cargo.missions.accept(J.id, startStation().key); cargo.missions.finish(J.id); }`);
   assert.ok(game('storyDone()'));
   assert.strictEqual(game('logContext().chapters'), 9);
   assert.ok(game('checkMilestones() >= 1 && cargo.stats.done.includes("core-breaker")'), 'a milestone for it');
