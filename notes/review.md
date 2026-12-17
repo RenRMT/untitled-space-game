@@ -134,8 +134,33 @@ A second look, at what the first did not cover: the platform, robustness, feel a
   milestones, a workshop that gives salvage a use, a wanted list, an epilogue with a repeating
   job at the core and a new galaxy for the same pilot.
 
+## Built in the third pass: RPG practice, fights and story
+A third look, measured against what RPG design writing asks of combat and of a story, not of the
+interface. Each is its own commit; `notes/game.md` has the rules.
+- **A breach opens the ship to everyone** (`combat/combat.js`): a breached ship takes a quarter more
+  damage for three seconds. Stagger windows (Final Fantasy XIII, the Xenoblade break chain) are
+  the usual answer to "focus fire is optional": the player and the squad now gain by acting together.
+- **Foe roles** (`rules/foe-roles.js`): packs mix raiders with lancers (heavy shots), medics (repair
+  an ally) and guardians (shield an ally), from tiers 1, 2 and 3. Mixed trash packs give the
+  question "what first?" an answer worth finding, and a charging medic is what Disrupt is for.
+- **A boss's last stand**: an elite or a site's guard, at half hull, refills its shields, charges
+  faster and opens with a heavy shot. A phase turn is the cheapest way to make a boss a set piece.
+- **A cast and a thread** (`story/job-texts.js`): five named people who give the chapters, the
+  lost prospector B-7 as the line through them, and two new chapters (nine in all) so the gaps
+  between them stay short.
+- **Choices that matter**: two calls in the story (whom to give the free crews to, what to do at
+  the core) move four factions' regard, change later lines, and choose between two last chapters
+  and two endings. Choice with a visible consequence beats a longer line.
+- **Hold fire**: a button (and H) that keeps the pilot's gauge full, to fire into a breach or at
+  a medic the moment it starts to charge. It was the open item from `notes/combat-research.md`.
+- **Squad temperaments** (`rules/voices.js`): each member is precise, eager or dry, and speaks on
+  being hired, a win, a boss down, a member down, cover and a level. Short barks, rarely, rather
+  than dialogue trees: the companions of Darkest Dungeon and FTL's crew are people in a line.
+
+A quick balance run (a level-matched dps pilot alone, six seeds a pack) found two of a kind easy
+at every tier, and three with a lancer a real fight at tiers 1 and 2: the squad is there for that.
+
 ## Still open
-- From `notes/combat-research.md`: holding fire to bank a full gauge.
 - **The pilot's own program**: the ship fighting by gambits like a wingman, switched on from the
   combat bar. It changes how fights feel, so it wants a play session with the above first.
 - **`src/ui/station.js` by tab.** It is one closure of some 1,300 lines whose tabs share about
@@ -159,4 +184,6 @@ A second look, at what the first did not cover: the platform, robustness, feel a
 - Loops and pacing: [Game Design Skills, Core loops](https://gamedesignskills.com/game-design/core-loops-in-gameplay/),
   [Freelancer (Wikipedia)](https://en.wikipedia.org/wiki/Freelancer_(video_game)),
   [Freelancer retrospective](https://yyoushouldplay.substack.com/p/freelancer-2003)
+- RPG combat and story: examples named above (Final Fantasy XIII's stagger, Xenoblade's break
+  chain, Darkest Dungeon, FTL); no outside page was read for this pass.
 - Earlier notes: `notes/roadmap.md`, `notes/combat-research.md`, `notes/squad-logic.md`.
