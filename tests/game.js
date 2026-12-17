@@ -2109,6 +2109,21 @@ off('?pirates', 'foe roles: a pack has its parts, a medic repairs a hurt packmat
   assert.strictEqual(Logic.PROPS.class.get(med, ctx, 'medic'), 'medic');
 });
 
+off('?pirates', 'a boss under half its hull makes a last stand, once: shields back, quicker turns, a heavy shot', () => {
+  const p = tl('player', { ...COURIER_STATS(), weapons: [] }, 0);
+  const b = tl('b', { ...FOE1, hull: 1000 }, 400, { fixed: true, boss: true }), plain = tl('c', { ...FOE1, hull: 1000 }, 420, { fixed: true });
+  const s = Combat.create(always, p, [b, plain], {});
+  const before = Combat.charge(b);
+  for (const c of [b, plain]) Object.assign(c, { hull: 499, shield: 0, gauge: 0.2, intent: { kind: 'volley' } });
+  const ev = Combat.step(s, 1 / 30);
+  assert.deepStrictEqual(ev.filter((x) => x.type === 'phase'), [{ type: 'phase', id: 'b' }], 'only the boss');
+  assert(b.shield === b.stats.shield && b.intent.kind === 'heavy' && plain.shield < plain.stats.shield, 'shields back, a heavy shot coming');
+  b.intent = { kind: 'volley' };
+  assert(Combat.charge(b) < before * 0.8, 'quicker turns');
+  b.shield = 0;
+  assert(!Combat.step(s, 1 / 30).some((x) => x.type === 'phase'), 'once a fight');
+});
+
 off('?pirates', 'Legendary powers bend the timeline\'s rules for whoever flies one', () => {
   const pw = (...powers) => ({ ...COURIER_STATS(), powers });
   // Every Legendary has a power, and fitted it's in the ship's stats.

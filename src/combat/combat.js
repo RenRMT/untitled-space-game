@@ -28,6 +28,10 @@
 //   when a packmate needs it, charges a repair or a shield restore in place of a volley (intent
 //   { kind: 'repair' | 'shield', to }), which lands on that packmate when its gauge fills. Each is a
 //   telegraph like a heavy shot, cancelled the same way: break the ship's shields.
+// - Bosses (a Warden, a named elite, a site's guard: c.boss) make a last stand, once, when their hull
+//   falls under half: shields back in full, turns a quarter quicker for the rest of the fight, and a
+//   heavy shot charged at once ({ type: 'phase', id }). The fight's second act, and a test of what
+//   the first taught: break the shields again to stop the shot.
 // - Legendary powers (rules/loot.js POWERS, in stats.powers) bend these rules for whoever flies one:
 //   breaker (a breach knocks the gauge back twice as far), overkill (+50% damage to a ship charging a
 //   heavy shot), meltdown (+25% to one whose shields are down), second-wind (the first time shields
@@ -64,6 +68,7 @@ const Combat = (() => {
     heavyChance: 0.3, // an enemy's next action is a heavy shot with this chance ...
     heavyCharge: 1.8, // ... charging this many times as long ...
     heavyDamage: 2, // ... and hitting this many times as hard (a little more damage over time, unless cancelled)
+    lastStand: 0.5, enrage: 0.75, // a boss's last stand: under this share of its hull; its turns take this much as long after
     supportCharge: 1.5, // a repair or shield restore (foe roles) charges this many times as long as a volley
     repairBelow: 0.65, shieldBelow: 0.35, // a medic answers a packmate under this share of its hull, a guardian of its shields
     breach: 0.35, // the gauge a ship loses when its shields go down
@@ -84,7 +89,7 @@ const Combat = (() => {
   }
   // How long its current gauge takes to fill: a heavy shot longer, a repair or shield restore too.
   const SUPPORT = { repair: true, shield: true };
-  const charge = (c) => period(c) * (!c.intent ? 1 : c.intent.kind === 'heavy' ? config.heavyCharge : SUPPORT[c.intent.kind] ? config.supportCharge : 1);
+  const charge = (c) => period(c) * (c.enraged ? config.enrage : 1) * (!c.intent ? 1 : c.intent.kind === 'heavy' ? config.heavyCharge : SUPPORT[c.intent.kind] ? config.supportCharge : 1);
   // Shots in a turn's volley: fireRate × turn time, the fraction rounded up by chance, so the
   // average is exact.
   const shotsPerTurn = (c, w, rng = () => 0.5) => { const x = w.fireRate * period(c); return Math.max(1, Math.floor(x) + (rng() < x % 1 ? 1 : 0)); };
@@ -256,6 +261,15 @@ const Combat = (() => {
       c.gauge = 0;
       if (s.enemies.includes(c)) { plan(s, c); if (t === p) s.lastAttacker = c.id; }
     }
+    // A boss brought under half its hull makes its last stand.
+    for (const e of alive(s)) {
+      if (!e.boss || e.enraged || e.hull >= e.stats.hull * config.lastStand) continue;
+      e.enraged = true;
+      e.shield = e.stats.shield;
+      e.intent = { kind: 'heavy' };
+      e.gauge = Math.min(e.gauge || 0, 0.5);
+      events.push({ type: 'phase', id: e.id });
+    }
     for (const c of [p, ...allies(s), ...alive(s)]) {
       c.quiet += dt;
       if (c.quiet >= RT.config.shieldDelay) c.shield = Math.min(c.stats.shield, c.shield + c.stats.shieldRecharge * dt);
@@ -292,6 +306,7 @@ const Combat = (() => {
     const out = [...lines];
     for (const ev of events) {
       if (ev.type === 'breach' && ev.cancelled) out.push(`${name(ev.id)}'s ${{ repair: 'repair', shield: 'shield restore' }[ev.what] || 'heavy shot'} cancelled`);
+      else if (ev.type === 'phase') out.push(`${name(ev.id)} makes a last stand!`);
       else if (ev.type === 'support') out.push(`${name(ev.from)} ${ev.kind === 'repair' ? 'repairs' : 'restores the shields of'} ${name(ev.to)}`);
       else if (ev.type === 'shot' && ev.destroyed) out.push(s.allies.some((a) => a.id === ev.to) ? `${name(ev.to)} is disabled!` : `${name(ev.to)} destroyed`);
     }

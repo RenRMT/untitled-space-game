@@ -346,7 +346,7 @@ test('landing: every planet is a dungeon of guardians, its Warden in the deepest
     for (const g of dungeonRun.guards) if (!g.boss) g.alive = false;
     Object.assign(landing.craft, { x: __boss.x + 250, y: __boss.y, vx: 0, vy: 0 }); cargo.hull = SHIP.hull * 50;`);
   assert.ok(until('!!fight.s && fight.ships.has(__boss.key)', 30), 'the Warden wakes');
-  game(`fight.s.player.invulnerable = true; const b = fight.s.enemies.find((e) => e.id === __boss.key); b.hull = 5; b.shield = 0;`);
+  game(`fight.s.player.invulnerable = true; const b = fight.s.enemies.find((e) => e.id === __boss.key); b.hull = 5; b.shield = 0; b.enraged = true;`); // (its last stand made)
   const gear = game('Object.values(cargo.gear).reduce((a, b) => a + b, 0)'), credits = game('cargo.credits');
   assert.ok(until('!__boss.alive', 60 * 20), 'the Warden destroyed');
   assert.ok(game('dungeonRun.bossDown'));

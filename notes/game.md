@@ -29,6 +29,9 @@ what you destroy, and push out from the safe core of your faction's space into h
   repair at a hurt packmate in place of a volley (tier 2), a Guardian a shield restore (tier 3).
   Each telegraph is cancelled the same way, by breaking the ship's shields, so the order to shoot
   a pack in is a choice; a squad program can name them (Enemy is a Medic).
+  A boss (a Warden, a named elite, a site's guard) makes a last stand once its hull is under half:
+  its shields come back, its turns come a quarter quicker, and it charges a heavy shot at once,
+  the fight's second act and a test of what the first taught.
 - **Classes and skills.** The ship, and each squad member, is a Tank, DPS or Healer
   (`src/rules/classes.js`), picked at a dock. Each class has four skills (`src/rules/abilities.js`),
   each with an activation time and a cooldown: keys 1–4 or the skill bar's buttons in a fight. They

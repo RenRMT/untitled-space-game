@@ -133,7 +133,7 @@ export function enemySpec(e, name, role = null) {
   const back = fight.returning.get(e.key); // still flying back from an earlier fight
   const [vx, vy] = back ? [back.vx, back.vy] : pathVelocity(e);
   return {
-    id: e.key, name, stats: FoeRoles.apply(foeStats(e), role), ...(role && role !== 'raider' ? { role } : {}), ...(e.elite ? { boss: true } : {}),
+    id: e.key, name, stats: FoeRoles.apply(foeStats(e), role), ...(role && role !== 'raider' ? { role } : {}), ...(e.elite || e.siteGuard ? { boss: true } : {}),
     body: { x: e.x, y: e.y, vx, vy, angle: e.a, radius: e.hitRadius || e.radius },
   };
 }
@@ -333,7 +333,7 @@ export function engageStructures(target, ambushed = false) {
 // (it lands with you: game/surface-squad.js). Turrets hold their place; raiders and the Warden fly,
 // and the caverns' walls stop every ship in it. Mining stops for it; guardians woken while one is
 // on join it.
-const guardianSpec = (g) => ({ id: g.key, name: g.name, stats: g.role === 'turret' ? g.stats : foeTuned(g.stats), fixed: g.role === 'turret', body: { x: g.x, y: g.y, vx: 0, vy: 0, angle: g.angle, radius: g.radius } });
+const guardianSpec = (g) => ({ id: g.key, name: g.name, stats: g.role === 'turret' ? g.stats : foeTuned(g.stats), fixed: g.role === 'turret', ...(g.boss ? { boss: true } : {}), body: { x: g.x, y: g.y, vx: 0, vy: 0, angle: g.angle, radius: g.radius } });
 const guardianPose = (g) => ({ x: g.x, y: g.y, a: g.angle, thrust: 0, role: 'fighter', tier: g.tier, radius: g.radius, name: g.name, guardian: g });
 export function engageOnSurface(foes) {
   if (!foes.length || landing.phase !== 'surface' || landing.wrecked || fight.wreckT > 0) return;
@@ -410,6 +410,13 @@ export function playEvents(s, events) {
       const mine = ev.id === 'player' || wings.has(ev.id) || isDefender(ev.id);
       fight.fx.push({ type: 'number', delay: 0.2, t: 1.3, max: 1.3, at: ev.id, jx: 0, dy: -18, text: ev.cancelled ? 'CANCELLED' : 'BREACH', color: mine ? COLORS.hostile : ev.cancelled ? COLORS.good : COLORS.cyan, big: ev.cancelled });
       if (!mine) tip('breach');
+      continue;
+    }
+    if (ev.type === 'phase') { // a boss's last stand (combat/combat.js): shields back, quicker, a heavy shot coming
+      fight.fx.push({ type: 'number', delay: 0, t: 2, max: 2, at: ev.id, jx: 0, dy: -30, text: 'LAST STAND', color: HEAVY_COLOR, big: true });
+      fight.fx.push({ type: 'shield', delay: 0, t: 0.6, max: 0.6, at: ev.id });
+      Feedback.emit('targeted');
+      tip('last-stand');
       continue;
     }
     if (ev.type === 'support') { // a medic's repair or a guardian's shield restore (rules/foe-roles.js), on its packmate
