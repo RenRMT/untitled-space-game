@@ -16,7 +16,7 @@ what you destroy, and push out from the safe core of your faction's space into h
   pay their cargo as credits and now and then leave gear to pick up, or a gambit. Fights are turn-based on a
   timeline (`src/combat/combat.js`, `notes/combat-research.md`): every ship flies on and acts when
   its gauge fills; enemies show what they're charging and at whom, and taking a ship's shields down
-  knocks it back and cancels a heavy shot. It's all drawn round the ships, with only a skill bar
+  knocks it back and cancels a heavy shot, and leaves it breached: open to everyone's guns (25% more damage) for three seconds, so a side that focuses its fire on it is paid for it. It's all drawn round the ships, with only a skill bar
   below; tap a ship to target it. It's the one combat mode. The bar under a fight has a frame for
   your ship's hull and shields and one per squad member, over thumb-sized skill buttons; a fight
   won, a ship lost and a level reached each get a banner across the view. Every hostile on screen

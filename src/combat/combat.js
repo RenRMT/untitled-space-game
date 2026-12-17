@@ -14,7 +14,9 @@
 //   or, now and then, a heavy shot that charges longer and hits much harder. The flight view shows
 //   every gauge, and a line from each enemy to whom it is after.
 // - Breach: a hit that takes a ship's shields down knocks its gauge back, and cancels a heavy shot
-//   it was charging. Switching your fire to a ship winding one up is the counter.
+//   it was charging. Switching your fire to a ship winding one up is the counter. A breached ship
+//   is open for a few seconds after (the `breached` status: it takes more damage from everyone), so
+//   a side that turns its guns on it together is paid for it: breaking shields is a goal, not a toll.
 // - Damage hits shields first, then the hull; shields recharge after a few seconds without a hit.
 // - The player fires at its focus (picked again when it dies: whoever shot last, else the nearest).
 //   Retargeting is free and keeps the gauge. The fight you start begins with your gauge half full.
@@ -58,6 +60,7 @@ const Combat = (() => {
     heavyCharge: 1.8, // ... charging this many times as long ...
     heavyDamage: 2, // ... and hitting this many times as hard (a little more damage over time, unless cancelled)
     breach: 0.35, // the gauge a ship loses when its shields go down
+    breached: 1.25, breachedTime: 3, // and for this long after, it takes this much damage from everyone
     lined: 0.1, // hit chance gained with the target inside the weapon's field of fire
     restEvasion: 0.5, // the share of its engine's evasion a ship keeps at rest (all of it from half top speed)
     rangePenalty: 0.2, // hit chance lost at a weapon's full range (less closer in, by distance²)
@@ -147,6 +150,9 @@ const Combat = (() => {
   // A hit that takes the shields down: the gauge knocked back (by: who hit), a heavy shot cancelled.
   function breach(s, t, events, by) {
     if (!has(t, 'afterburn')) t.gauge = Math.max(0, (t.gauge || 0) - config.breach * (has(by, 'breaker') ? config.breaker : 1));
+    t.status = (t.status || []).filter((x) => x.until > s.t && x.id !== 'breached');
+    t.status.push({ id: 'breached', until: s.t + config.breachedTime, taken: config.breached });
+    Abilities.tick(t, s.t);
     const cancelled = !!(t.intent && t.intent.kind === 'heavy');
     if (cancelled) t.intent = { kind: 'volley' };
     events.push({ type: 'breach', id: t.id, cancelled });

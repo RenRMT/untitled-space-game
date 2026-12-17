@@ -84,7 +84,7 @@ const Logic = (() => {
     // shields to cancel it), and the statuses on a ship (rules/abilities.js).
     charging: { kind: 'flag', of: ['enemy'], pkg: 'tactics.read', note: 'charging a heavy shot', get: (c, ctx) => !!ctx.charging?.(c) },
     has: {
-      kind: 'flagArg', of: ['enemy', 'ally', 'self', 'leader'], pkg: 'tactics.read', values: ['taunt', 'fortify', 'overload', 'mark', 'aegis', 'emp', 'jam'],
+      kind: 'flagArg', of: ['enemy', 'ally', 'self', 'leader'], pkg: 'tactics.read', values: ['taunt', 'fortify', 'overload', 'mark', 'aegis', 'emp', 'jam', 'breached'],
       note: 'a status on it: a skill or an ability still working', get: (c, ctx, v) => !!ctx.hasStatus?.(c, v),
     },
   };
@@ -116,7 +116,7 @@ const Logic = (() => {
     },
     value: {
       self: 'Self', leader: 'Leader', ally: 'an Ally', fighter: 'Fighter', freighter: 'Freighter',
-      taunt: 'Taunt', fortify: 'Fortify', overload: 'Overload', mark: 'Mark', emp: 'EMP', jam: 'Jam',
+      taunt: 'Taunt', fortify: 'Fortify', overload: 'Overload', mark: 'Mark', emp: 'EMP', jam: 'Jam', breached: 'Breached',
     },
     act: { attack: 'Attack', follow: 'Follow leader', keepRange: 'Attack from range', guard: 'Guard', retreat: 'Retreat', use: 'Use' },
     rel: { '<': '<', '<=': '≤', '>': '>', '>=': '≥', '==': '=', '!=': '≠' },

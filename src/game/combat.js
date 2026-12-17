@@ -398,6 +398,7 @@ export function playEvents(s, events) {
     if (ev.type === 'breach') { // shields down: its gauge knocked back, a heavy shot cancelled
       const mine = ev.id === 'player' || wings.has(ev.id) || isDefender(ev.id);
       fight.fx.push({ type: 'number', delay: 0.2, t: 1.3, max: 1.3, at: ev.id, jx: 0, dy: -18, text: ev.cancelled ? 'CANCELLED' : 'BREACH', color: mine ? COLORS.hostile : ev.cancelled ? COLORS.good : COLORS.cyan, big: ev.cancelled });
+      if (!mine) tip('breach');
       continue;
     }
     if (ev.type === 'power') { // a Legendary's (rules/loot.js POWERS) shown where it worked
@@ -984,10 +985,15 @@ export function drawFightOverlay(V = SPACE_VIEW) {
       // Its letter (several enemies), and in turns what it's charging: a heavy shot and whom at.
       const g = fightMode().gauge && s.enemies.includes(c) ? fightMode().gauge(s, c) : null;
       const letter = s.enemies.includes(c) && s.enemies.length > 1 ? c.name.split(' ').pop() : '';
+      // Breached (combat/combat.js): open to everyone's guns for a moment.
+      const open = s.enemies.includes(c) && Abilities.has(c, 'breached', s.t);
       if (g && g.heavy) {
         const at = g.target === 'player' ? 'you' : (s.allies || []).find((a) => a.id === g.target)?.name || '';
         ctx.fillStyle = HEAVY_COLOR;
         ctx.fillText(`${letter ? `${letter} · ` : ''}HEAVY → ${at} ${g.eta.toFixed(1)}s`, x, top - 4);
+      } else if (open) {
+        ctx.fillStyle = COLORS.cyan;
+        ctx.fillText(`${letter ? `${letter} · ` : ''}BREACHED`, x, top - 4);
       } else if (letter) {
         ctx.fillStyle = c.id === s.focus ? COLORS.bright : COLORS.neutral;
         ctx.fillText(letter, x, top - 4);

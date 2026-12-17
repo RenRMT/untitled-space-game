@@ -2054,6 +2054,11 @@ off('?pirates', 'a breach: shields down knock the gauge back and cancel a heavy 
   assert.deepStrictEqual(ev.find((x) => x.type === 'breach'), { type: 'breach', id: 'e', cancelled: true });
   assert(e.gauge < 0.8 - Combat.config.breach + 0.05, `knocked back: ${e.gauge}`);
   assert.strictEqual(e.intent.kind, 'volley', 'the heavy shot cancelled');
+  // Breached: it takes more damage from everyone for a few seconds, then not.
+  assert(Abilities.has(e, 'breached', s.t) && Math.abs(e.stats.taken - Combat.config.breached) < 1e-9, 'breached: open to every gun');
+  s.t += Combat.config.breachedTime + 0.1;
+  Abilities.tick(e, s.t);
+  assert(!Abilities.has(e, 'breached', s.t) && (e.stats.taken ?? 1) === 1, 'and closed again');
   // A heavy shot that lands hits harder.
   const q = tl('player', { ...COURIER_STATS(), shield: 0 }, 0), f = tl('f', FOE1, 400, { fixed: true });
   const s2 = Combat.create(always, q, [f], { focus: 'f' });
