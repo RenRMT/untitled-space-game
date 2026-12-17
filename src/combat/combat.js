@@ -18,6 +18,9 @@
 //   is open for a few seconds after (the `breached` status: it takes more damage from everyone), so
 //   a side that turns its guns on it together is paid for it: breaking shields is a goal, not a toll.
 // - Damage hits shields first, then the hull; shields recharge after a few seconds without a hit.
+// - Hold fire: the player can keep a full gauge from firing (s.player.hold) and let it go when it
+//   counts: to break a ship's shields as it starts a heavy shot or a repair, or to land a volley
+//   inside a breach. The gauge holds full meanwhile, as when the target is out of reach.
 // - The player fires at its focus (picked again when it dies: whoever shot last, else the nearest).
 //   Retargeting is free and keeps the gauge. The fight you start begins with your gauge half full.
 //   Allies (squad members) fire at the enemy their orders name; every enemy at whom it aims
@@ -255,6 +258,7 @@ const Combat = (() => {
         plan(s, c);
         continue;
       }
+      if (c === p && p.hold) continue; // held: ready, until it's let go
       const t = targetOf(s, c);
       if (!canAct(c, t)) continue; // holding fire, ready, until it reaches
       volley(s, c, t, events);
@@ -329,7 +333,7 @@ const Combat = (() => {
     gauge(s, c) {
       const g = c.gauge || 0, kind = c.intent ? c.intent.kind : 'volley', helping = !!SUPPORT[kind];
       const t = helping ? byId(s, c.intent.to) : targetOf(s, c);
-      return { gauge: g, eta: (1 - g) * charge(c), holding: g >= 1 && !helping && !canAct(c, t), heavy: kind === 'heavy', kind, target: t ? t.id : null };
+      return { gauge: g, eta: (1 - g) * charge(c), holding: g >= 1 && !helping && (!canAct(c, t) || (c === s.player && !!c.hold)), heavy: kind === 'heavy', kind, target: t ? t.id : null };
     },
     log,
   };

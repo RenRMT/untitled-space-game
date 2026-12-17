@@ -763,8 +763,19 @@ export function skillButtons(s) {
     };
   });
 }
+// Hold fire (combat/combat.js): a toggle after the skills (key H). Held, a full gauge waits.
+export function holdButton(s) {
+  const held = !!s.player.hold;
+  return { id: 'hold', code: 'HFR', label: 'Hold fire (H)', skill: true, key: 'H', badge: held ? (s.player.gauge >= 1 ? 'Release' : 'Holding') : 'Hold', cooling: 0, busy: held, enabled: true };
+}
+export function toggleHold(s = fight.s) {
+  if (!s || s.over || !fightMode().gauge) return false;
+  s.player.hold = !s.player.hold;
+  if (s.player.hold) tip('hold');
+  return true;
+}
 export function abilityButtons(s) {
-  return [...skillButtons(s), ...Abilities.LIST.filter((a) => cargo.kit[a.id] > 0).map((a) => {
+  return [...skillButtons(s), ...(fightMode().gauge ? [holdButton(s)] : []), ...Abilities.LIST.filter((a) => cargo.kit[a.id] > 0).map((a) => {
     const t = [s.player, ...s.enemies].find((c) => c.id === playerTarget(s, a.id));
     return { id: `ability:${a.id}`, code: a.code, label: a.name, count: cargo.kit[a.id], enabled: !!t && Abilities.ready(s.player, a.id, t, s.t) };
   })];
@@ -1150,10 +1161,12 @@ export function init() {
   actions.add({ id: 'attack-structure', kind: ['station', 'turret', 'outpost'], verb: 'Attack', when: (e) => isStructure(e) && !e.razed, last: (e) => !structureHostile(e), range: () => CombatCore.config.engageRange, run: (e) => attackStructure(e) });
   setEngage(engageStructures);
   CombatPanel.onButton = (id) => {
+    if (fight.s && id === 'hold') toggleHold();
     if (fight.s && id.startsWith('ability:')) { const a = id.slice(8); useAbility(fight.s, fight.s.player, a, playerTarget(fight.s, a)); }
   };
-  // Keys 1–4: the class's skills, in a fight with ships (the field bar has them otherwise).
+  // Keys 1–4: the class's skills, in a fight with ships (the field bar has them otherwise); H holds fire.
   window.addEventListener('keydown', (e) => {
+    if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'h' || e.key === 'H') && fight.s) { toggleHold(); return; }
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || !/^[1-4]$/.test(e.key) || !fight.s) return;
     useSkillKey(Number(e.key) - 1);
   });

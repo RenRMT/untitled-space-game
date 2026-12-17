@@ -2109,6 +2109,16 @@ off('?pirates', 'foe roles: a pack has its parts, a medic repairs a hurt packmat
   assert.strictEqual(Logic.PROPS.class.get(med, ctx, 'medic'), 'medic');
 });
 
+off('?pirates', 'hold fire: the player keeps a full gauge until it\'s let go', () => {
+  const p = tl('player', COURIER_STATS(), 0), e = tl('e', { ...FOE1, hull: 5000 }, 400, { fixed: true });
+  const s = Combat.create(always, p, [e], { focus: 'e' });
+  Object.assign(p, { gauge: 0.999, hold: true });
+  assert(!Combat.step(s, 1 / 30).some((x) => x.type === 'shot' && x.from === 'player') && p.gauge === 1, 'held');
+  assert(Combat.mode.gauge(s, p).holding, 'shown as holding');
+  p.hold = false;
+  assert(Combat.step(s, 1 / 30).some((x) => x.type === 'shot' && x.from === 'player'), 'let go: it fires at once');
+});
+
 off('?pirates', 'a boss under half its hull makes a last stand, once: shields back, quicker turns, a heavy shot', () => {
   const p = tl('player', { ...COURIER_STATS(), weapons: [] }, 0);
   const b = tl('b', { ...FOE1, hull: 1000 }, 400, { fixed: true, boss: true }), plain = tl('c', { ...FOE1, hull: 1000 }, 420, { fixed: true });

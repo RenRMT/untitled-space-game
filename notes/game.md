@@ -32,6 +32,8 @@ what you destroy, and push out from the safe core of your faction's space into h
   A boss (a Warden, a named elite, a site's guard) makes a last stand once its hull is under half:
   its shields come back, its turns come a quarter quicker, and it charges a heavy shot at once,
   the fight's second act and a test of what the first taught.
+  Hold fire (the button after the skills, or H) keeps a full gauge from firing until it's let go,
+  so a volley can be saved for the moment a ship starts a heavy shot or a repair, or for a breach.
 - **Classes and skills.** The ship, and each squad member, is a Tank, DPS or Healer
   (`src/rules/classes.js`), picked at a dock. Each class has four skills (`src/rules/abilities.js`),
   each with an activation time and a cooldown: keys 1–4 or the skill bar's buttons in a fight. They
