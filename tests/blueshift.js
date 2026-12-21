@@ -7,6 +7,7 @@ import { Career } from '../blueshift/src/career.js';
 import { Config } from '../blueshift/src/config.js';
 import { Run } from '../blueshift/src/run.js';
 import { Waves } from '../blueshift/src/waves.js';
+import * as AppSw from '../tools/app-sw.js';
 import { finish, test } from './harness.js';
 
 const W = Config.FIELD.w;
@@ -201,6 +202,14 @@ test('blueshift career: a run banks its scrap, its best and its medals once; upg
   assert.deepStrictEqual([s.power, s.missiles], [3, 2]);
   assert.deepStrictEqual(Career.paints(c).filter((p) => p.open).map((p) => p.id), ['legacy', 'kitbash']);
   assert.deepStrictEqual(Career.load(), Career.fresh(), 'nothing saved in Node');
+});
+
+test('blueshift offline: blueshift/sw.js keeps every file Blueshift loads (npm run blueshift:sw), the manifest and its icons among them', () => {
+  const files = AppSw.appFiles('blueshift');
+  for (const f of ['./', 'manifest.webmanifest', 'src/main.js', 'src/blueshift.css', 'icons/icon-512.png', 'icons/icon-180.png', '../src/ui/kit-lowpoly.css', '../src/art/render.js']) assert(files.includes(f), f);
+  assert(!files.some((f) => /\/(game|race|idle|sim|4x|perigee|flight|world)\//.test(f) || f.endsWith('sw.js')), 'nothing of the other games, and not the worker itself');
+  const { current, wanted } = AppSw.check('blueshift');
+  assert.strictEqual(current, wanted, 'blueshift/sw.js: the file list is out of date: npm run blueshift:sw');
 });
 
 finish('blueshift');

@@ -5,7 +5,7 @@
 // - Fetch: network first, so an online player always gets the files as served (never a mix of old
 //   and new modules); the copy when the network fails, or is slower than SLOW ms and a copy is kept.
 //   What it fetches it keeps. Only the game's own files and its own page: the race, the idle game
-//   and Redshift live under this scope too (race/, idle/, sim/), each with a worker of its own, and
+//   Redshift, Perigee and Blueshift live under this scope too (race/, idle/, sim/, perigee/, blueshift/), each with a worker of its own, and
 //   their pages are never answered from here.
 // - Activate: drops copies of files no longer on the list, and takes over open pages at once.
 // The list changes only when a file is added to or removed from the game; editing this file is what
