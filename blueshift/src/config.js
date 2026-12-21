@@ -39,7 +39,7 @@ const Config = (() => {
     gunship: { type: 'fighter-heavy', size: 34, r: 23, hp: 32, score: 350, scrap: 6, fire: { kind: 'fan', n: 3, spread: 0.55, every: 1.9, first: 1, v: 150 }, wreck: true },
     hauler: { type: 'freighter', size: 46, r: 27, hp: 60, score: 500, scrap: 10, fire: { kind: 'ring', n: 10, every: 2.6, first: 1.4, v: 105 }, wreck: true },
     turret: { type: 'turret', size: 22, r: 17, hp: 18, score: 200, scrap: 3, fire: { kind: 'burst', n: 3, every: 2.3, first: 1, v: 175 } },
-    dart: { type: 'fighter-light', size: 20, r: 13, hp: 6, score: 100, scrap: 2 },
+    dart: { type: 'fighter-light', size: 19, r: 13, hp: 6, score: 100, scrap: 2 },
     rock: { type: 'rock', size: 24, r: 20, hp: 14, score: 60, scrap: 2 },
   };
 

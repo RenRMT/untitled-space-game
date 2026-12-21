@@ -159,7 +159,7 @@ const Run = (() => {
     if (!b) return;
     b.t += dt;
     b.flash = Math.max(0, b.flash - dt);
-    const home = s.h * 0.2 + 12, in0 = Math.min(1, b.t / 1.8);
+    const home = 90 + b.size * 0.9, in0 = Math.min(1, b.t / 1.8);
     b.x = W / 2 + Math.sin(Math.max(0, b.t - 1.8) * 0.55) * 78;
     b.y = -b.size + (home + b.size) * (1 - (1 - in0) ** 3) + Math.sin(b.t * 1.1) * 7;
     if (Math.hypot(b.x - s.ship.x, b.y - s.ship.y) < b.r * 0.85 + PLAYER.r && s.ship.safe <= 0) hurt(s);
