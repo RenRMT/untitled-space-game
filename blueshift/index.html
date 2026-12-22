@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" data-ui="lowpoly">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#05060a">
+  <title>Blueshift</title>
+  <!-- Blueshift (README.md here): a vertical shoot 'em up for a phone held upright, in the game's
+       Low-poly art and UI kit. It installs as its own app (manifest.webmanifest) and plays offline once
+       opened (sw.js, its list written by `npm run blueshift:sw`). -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Blueshift">
+  <link rel="stylesheet" href="../src/ui/kit.css">
+  <link rel="stylesheet" href="../src/ui/kit-lowpoly.css">
+  <link rel="stylesheet" href="src/blueshift.css">
+</head>
+<body>
+  <canvas id="view" aria-label="The fight"></canvas>
+  <!-- In play. Top: hull, score, scrap and pause. Bottom corners: the Nova, the gun. -->
+  <div id="hud" class="ui" hidden>
+    <header class="bs-bar">
+      <div class="side">
+        <span id="hud-hull" class="bs-hull" role="img"></span>
+        <span class="bs-scrap num"><i aria-hidden="true"></i><span id="hud-scrap">0</span></span>
+      </div>
+      <div class="mid">
+        <span id="hud-score" class="bs-score num">0</span>
+        <span id="hud-chain" class="bs-chain"><b id="hud-mult" class="num">×1</b><i aria-hidden="true"></i></span>
+      </div>
+      <div class="side right"><button id="pause" class="ui-iconbtn" type="button" aria-label="Pause"><i class="bs-pause" aria-hidden="true"></i></button></div>
+    </header>
+    <div id="boss" hidden><span id="boss-name"></span><i id="boss-bar" aria-hidden="true"></i></div>
+    <button id="nova" type="button" aria-label="Nova: clear the bullets"><span>Nova</span></button>
+    <div id="gun"><img id="gun-icon" alt="" width="34" height="34"><span><b id="gun-name"></b><span id="gun-level" class="bs-level" aria-hidden="true"></span></span></div>
+  </div>
+  <div id="banner" class="ui" role="status" aria-live="polite"></div>
+  <div id="hint" class="ui" hidden><b>Drag anywhere to fly</b>Your guns fire by themselves</div>
+  <!-- Full screens over the view: the title, a pause, a run's results. -->
+  <div id="screen" class="ui bs-screen" hidden></div>
+  <script type="module" src="src/main.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  </script>
+</body>
+</html>

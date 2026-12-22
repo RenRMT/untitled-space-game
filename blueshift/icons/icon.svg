@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Blueshift's app icon (../manifest.webmanifest): the game's ship in facets, nose up, flying into streaks of
+       blue. Kept inside the middle 80% so it can be masked to any shape. The PNGs are rendered from it. -->
+  <rect width="512" height="512" fill="#070d18"/>
+  <path d="M0 0H512V190L256 120L0 210Z" fill="#0d2136"/>
+  <path d="M0 0H512V80L256 40L0 100Z" fill="#14395a"/>
+  <g fill="#7df9ff"><path d="M112 96l7 96-14 0z" opacity=".7"/><path d="M404 70l7 120-14 0z" opacity=".6"/><path d="M162 330l5 90-10 0z" opacity=".35"/><path d="M356 340l5 80-10 0z" opacity=".35"/></g>
+  <!-- Shots -->
+  <path d="M216 60l9 46-9 26z" fill="#fff4cf"/><path d="M216 60l-9 46 9 26z" fill="#ffcf5a"/>
+  <path d="M296 60l9 46-9 26z" fill="#fff4cf"/><path d="M296 60l-9 46 9 26z" fill="#ffcf5a"/>
+  <!-- Flame -->
+  <path d="M226 384L256 474V384Z" fill="#ffcf7a"/><path d="M286 384L256 474V384Z" fill="#e8862a"/><path d="M242 384L256 430L270 384Z" fill="#fff1d0"/>
+  <!-- Ship -->
+  <path d="M256 140L146 362L220 334L256 300Z" fill="#eef3f7"/><path d="M256 140L366 362L292 334L256 300Z" fill="#a9b4c1"/>
+  <path d="M220 334L220 388L256 388L256 300Z" fill="#c3cbd5"/><path d="M292 334L292 388L256 388L256 300Z" fill="#7a8696"/>
+  <path d="M196 262L146 362L178 350L212 280Z" fill="#7df9ff"/><path d="M316 262L366 362L334 350L300 280Z" fill="#3aa9bd"/>
+  <path d="M256 206L232 282L256 296Z" fill="#9ff4ff"/><path d="M256 206L280 282L256 296Z" fill="#2f8fb0"/>
+</svg>

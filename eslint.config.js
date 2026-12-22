@@ -6,7 +6,7 @@ import globals from 'globals';
 export default [
   js.configs.recommended,
   {
-    files: ['src/**/*.js'],
+    files: ['src/**/*.js', 'blueshift/src/**/*.js'],
     languageOptions: { ecmaVersion: 2023, sourceType: 'module', globals: globals.browser },
     rules: {
       'no-shadow': ['error', { builtinGlobals: false }],
@@ -44,9 +44,15 @@ export default [
     rules: { 'no-restricted-imports': ['error', { patterns: [{ group: ['**/game/*', '**/flight/*', '**/world/*', '**/ui/*', '!**/ui/kit.js', '!**/ui/ui.js', '!**/ui/glyphs.js'], message: 'src/perigee imports src/core, art, rules and the UI kit only (notes/perigee.md).' }] }] },
   },
   {
-    // The service workers (the main game's, the race's, the idle game's, Redshift's, Perigee's): a worker's
+    // Blueshift (blueshift/, its code in blueshift/src/) is built on the shared layers too: core, art
+    // and rules, and the game's UI kit, never the main game's own state, flight or panels.
+    files: ['blueshift/src/**/*.js'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [{ group: ['**/game/*', '**/flight/*', '**/world/*', '**/ui/*', '!**/ui/kit.js', '!**/ui/ui.js', '!**/ui/glyphs.js'], message: 'blueshift imports src/core, art, rules and the UI kit only (blueshift/README.md).' }] }] },
+  },
+  {
+    // The service workers (the main game's, the race's, the idle game's, Redshift's, Perigee's, Blueshift's): a worker's
     // globals, not a page's.
-    files: ['sw.js', 'race/sw.js', 'idle/sw.js', 'sim/sw.js', 'perigee/sw.js'],
+    files: ['sw.js', 'race/sw.js', 'idle/sw.js', 'sim/sw.js', 'perigee/sw.js', 'blueshift/sw.js'],
     languageOptions: { ecmaVersion: 2023, sourceType: 'script', globals: globals.serviceworker },
   },
   {
