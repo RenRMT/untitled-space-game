@@ -18,8 +18,8 @@ flying in `src/flight/`, `src/core/`), and with no build step the race imports t
 second repo would mean copying them or a submodule, and copies drift. GitHub Pages serves it at
 `/race/` with the game.
 
-- `src/race/` sits beside `src/game/` in the layers: it imports `src/core`, `src/art`, `src/flight`
-  and `src/rules`, never `src/game` or `src/ui` (the game's global state). ESLint enforces it
+- `src/race/` sits beside the main game (`rpg/`): it imports `src/core`, `src/art`, `src/flight`
+  and `src/rules`, never `rpg/` or `src/ui` (the game's global state). ESLint enforces it
   (`no-restricted-imports` in `eslint.config.js`), so a split later stays mechanical.
 - The race tunes shared rules through its own numbers, never by changing shared config (e.g.
   `Collide.config` is the game's: the race passes its own restitution and friction).

@@ -188,7 +188,7 @@ test('perigee career: a save missing newer fields is filled in from a fresh one'
 test('perigee offline: perigee/sw.js keeps every file Perigee loads (npm run perigee:sw), the manifest and its icons among them', () => {
   const files = AppSw.appFiles('perigee');
   for (const f of ['./', 'manifest.webmanifest', '../src/perigee/main.js', '../src/perigee/perigee.css', '../src/ui/kit-line.css', '../assets/perigee-icon-512.png', '../assets/perigee-icon-180.png']) assert(files.includes(f), f);
-  assert(!files.some((f) => /\/(game|race|idle|sim|4x|flight|world)\//.test(f) || f.endsWith('sw.js')), 'nothing of the other games, and not the worker itself');
+  assert(!files.some((f) => /\/(rpg|race|idle|sim|4x|flight|world)\//.test(f) || f.endsWith('sw.js')), 'nothing of the other games, and not the worker itself');
   const { current, wanted } = AppSw.check('perigee');
   assert.strictEqual(current, wanted, 'perigee/sw.js: the file list is out of date: npm run perigee:sw');
 });

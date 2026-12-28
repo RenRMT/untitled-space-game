@@ -309,7 +309,7 @@
 :root[data-ui="line"] .ui-instr.bad { border-color: var(--hostile); }
 :root[data-ui="line"] .ui-instr.add, :root[data-ui="line"] .ui-instr.else { border-style: dashed; border-color: var(--dim); background: var(--sky); }
 
-/* ---------- The flight view and the screens (index.html) ---------- */
+/* ---------- The flight view and the screens (rpg/index.html) ---------- */
 
 /* Plain buttons over space: outlined in ink on sky; a pressed toggle hatched. */
 :root[data-ui="line"] .btn { border-color: color-mix(in oklch, var(--ink) 62%, var(--sky)); color: var(--hud); }

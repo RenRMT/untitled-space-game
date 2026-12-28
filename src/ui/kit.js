@@ -226,7 +226,7 @@ const Kit = (() => {
   let current = null;
   let ownLayer = null;
   const DISMISS = 90; // px a sheet is dragged down to close it
-  // Wide enough for the sheet to sit beside the list instead of over it (index.html's media query).
+  // Wide enough for the sheet to sit beside the list instead of over it (rpg/index.html's media query).
   const wide = () => typeof matchMedia === 'function' && matchMedia('(min-width: 960px)').matches;
   // Listening for the system's close request (Android's back) while a sheet is open: CloseWatcher
   // where there is one; else one history entry, kept while one sheet replaces another, that the
@@ -353,7 +353,7 @@ const Kit = (() => {
     host.replaceChildren(scrim, panel);
     host.hidden = false;
     document.body.classList.add('sheet-open');
-    // On a wide screen the sheet sits beside the list (index.html), which stays usable: no trap.
+    // On a wide screen the sheet sits beside the list (rpg/index.html), which stays usable: no trap.
     panel.setAttribute('aria-modal', String(!wide()));
     window.addEventListener('keydown', onKey, true);
     (bodyEl.querySelector('button:not([disabled])') || closeBtn).focus({ preventScroll: true });

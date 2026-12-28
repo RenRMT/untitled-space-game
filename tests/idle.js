@@ -20,7 +20,7 @@ import { finish, test } from './harness.js';
 test('idle offline: idle/sw.js keeps every file the idle game loads (npm run idle:sw), the manifest and its icons among them', () => {
   const files = AppSw.appFiles('idle');
   for (const f of ['./', 'manifest.webmanifest', '../src/idle/main.js', '../src/ui/kit-line.css', '../assets/idle-icon-512.png', '../assets/idle-icon-180.png']) assert(files.includes(f), f);
-  assert(!files.some((f) => f.includes('/game/') || f.includes('/race/') || f.endsWith('sw.js')), 'nothing of the game or the race, and not the worker itself');
+  assert(!files.some((f) => f.includes('/rpg/') || f.includes('/race/') || f.endsWith('sw.js')), 'nothing of the game or the race, and not the worker itself');
   const { current, wanted } = AppSw.check('idle');
   assert.strictEqual(current, wanted, 'idle/sw.js: the file list is out of date: npm run idle:sw');
 });

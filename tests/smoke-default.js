@@ -9,8 +9,8 @@ import assert from 'node:assert';
 import { install } from './browser-stub.js';
 
 const browser = install({ width: 1280, height: 800, dpr: 2, search: '?seed=1' });
-const { G } = await import('../src/main.js');
-const { Messages } = await import('../src/ui/messages.js');
+const { G } = await import('../rpg/src/main.js');
+const { Messages } = await import('../rpg/src/ui/messages.js');
 const inGame = new Function('__scope', '__src', 'with (__scope) return eval(__src);');
 const scope = Object.create(G);
 const game = (src) => inGame(scope, src);

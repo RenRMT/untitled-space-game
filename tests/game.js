@@ -19,18 +19,18 @@ import { ArtCulture } from '../src/art/culture.js';
 import { ArtBlueprints } from '../src/art/blueprints.js';
 import { ArtItems } from '../src/art/items.js';
 import { SpriteCache } from '../src/art/sprite-cache.js';
-import { Entities } from '../src/flight/entities.js';
-import { Scene } from '../src/flight/scene.js';
-import { DeepSites } from '../src/flight/deep-sites.js';
-import { Interactions } from '../src/flight/interactions.js';
+import { Entities } from '../rpg/src/flight/entities.js';
+import { Scene } from '../rpg/src/flight/scene.js';
+import { DeepSites } from '../rpg/src/flight/deep-sites.js';
+import { Interactions } from '../rpg/src/flight/interactions.js';
 import { Collide } from '../src/flight/collide.js';
 import { Hazards } from '../src/rules/hazards.js';
-import { Travel } from '../src/flight/travel.js';
+import { Travel } from '../rpg/src/flight/travel.js';
 import { Flight } from '../src/flight/flight.js';
-import { Knowledge } from '../src/rules/knowledge.js';
+import { Knowledge } from '../rpg/src/rules/knowledge.js';
 import { Economy } from '../src/rules/economy.js';
-import { Reputation } from '../src/rules/reputation.js';
-import { Mining } from '../src/rules/mining.js';
+import { Reputation } from '../rpg/src/rules/reputation.js';
+import { Mining } from '../rpg/src/rules/mining.js';
 import { Loadout } from '../src/rules/loadout.js';
 import { Logic } from '../src/rules/logic.js';
 import { Squad } from '../src/rules/squad.js';
@@ -42,24 +42,24 @@ import { Restoration } from '../src/rules/restoration.js';
 import { Logistics } from '../src/rules/logistics.js';
 import { Mods } from '../src/rules/mods.js';
 import { Loot } from '../src/rules/loot.js';
-import { Survey } from '../src/rules/survey.js';
-import { Vendor } from '../src/rules/vendor.js';
+import { Survey } from '../rpg/src/rules/survey.js';
+import { Vendor } from '../rpg/src/rules/vendor.js';
 import { Progress } from '../src/rules/progress.js';
-import { Structures } from '../src/rules/structures.js';
+import { Structures } from '../rpg/src/rules/structures.js';
 import { Abilities } from '../src/rules/abilities.js';
 import { Classes } from '../src/rules/classes.js';
-import { CombatCore } from '../src/combat/combat-core.js';
-import { Combat } from '../src/combat/combat.js';
-import { RealtimeCombat } from '../src/combat/combat-realtime.js';
-import { JobTexts } from '../src/story/job-texts.js';
-import { Jobs } from '../src/story/jobs.js';
-import { Missions } from '../src/story/missions.js';
+import { CombatCore } from '../rpg/src/combat/combat-core.js';
+import { Combat } from '../rpg/src/combat/combat.js';
+import { RealtimeCombat } from '../rpg/src/combat/combat-realtime.js';
+import { JobTexts } from '../rpg/src/story/job-texts.js';
+import { Jobs } from '../rpg/src/story/jobs.js';
+import { Missions } from '../rpg/src/story/missions.js';
 import { Glyphs } from '../src/ui/glyphs.js';
-import { ScreenFx } from '../src/rules/screen-fx.js';
+import { ScreenFx } from '../rpg/src/rules/screen-fx.js';
 import { Lab } from '../src/rules/lab.js';
 import * as AppSw from '../tools/app-sw.js';
 import { Sound } from '../src/core/sound.js';
-import { PilotLog } from '../src/rules/log.js';
+import { PilotLog } from '../rpg/src/rules/log.js';
 import { finish, off, test } from './harness.js';
 
 const SEEDS = Array.from({ length: 40 }, (_, i) => i + 1).concat(['abc', 'Untitled']);
@@ -3522,7 +3522,7 @@ test('reputation: what regard does: prices, docking, pirates letting you pass', 
 test('every icon code the UI uses has a line icon', () => {
   // The codes in the panels' sources (code: 'XYZ', and the codes rules give abilities, bays and
   // consumables), plus the tabs, slots, the old research groups and the context menu's actions.
-  const src = ['station.js', 'kit.js'].map((f) => fs.readFileSync(new URL(`../src/ui/${f}`, import.meta.url), 'utf8')).join('\n');
+  const src = ['rpg/src/ui/station.js', 'src/ui/kit.js'].map((f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')).join('\n');
   const codes = new Set([...src.matchAll(/code: '([A-Z+]{1,4})'/g)].map((m) => m[1]));
   for (const a of Abilities.LIST) codes.add(a.code);
   for (const c of ['SCN', 'ENG', 'CPU', 'SYS', 'CMB', 'TAC', 'MNT', 'RCP', 'LAB', 'MOD', 'ORE', 'VOL', 'RCY', 'FAB', 'BEN', 'SHY', 'tab-trade', 'tab-ship', 'tab-outfitter', 'tab-squad', 'tab-missions', 'LOG', 'OUT', 'hold', 'hull', 'face', 'android', 'open',
@@ -3689,12 +3689,12 @@ test('PilotLog: counts read back checked, milestones due once each, the grandest
   assert.strictEqual(new Set(ids).size, ids.length, 'ids are unique');
 });
 
-test('the game offline: sw.js keeps every file the main game loads (npm run sw), and nothing of the other games', () => {
-  const files = AppSw.appFiles('game');
-  for (const f of ['./', 'manifest.webmanifest', 'src/main.js', 'src/game/loop.js', 'src/ui/kit-line.css', 'src/ui/kit-lowpoly.css', 'assets/icon-512.png', 'assets/fonts/b612-latin-400-normal.woff2']) assert(files.includes(f), f);
-  assert(!files.some((f) => /^src\/(race|idle|sim|4x)\//.test(f) || /^(race|idle|sim|4x)\//.test(f) || f.endsWith('sw.js')), 'nothing of the other games, and not the worker itself');
-  const { current, wanted } = AppSw.check('game');
-  assert.strictEqual(current, wanted, 'sw.js: the file list is out of date: npm run sw');
+test('the game offline: rpg/sw.js keeps every file the main game loads (npm run rpg:sw), and nothing of the other games', () => {
+  const files = AppSw.appFiles('rpg');
+  for (const f of ['./', 'manifest.webmanifest', 'src/main.js', 'src/game/loop.js', '../src/ui/kit-line.css', '../src/ui/kit-lowpoly.css', '../assets/icon-512.png', '../assets/fonts/b612-latin-400-normal.woff2']) assert(files.includes(f), f);
+  assert(!files.some((f) => /\/(race|idle|sim|4x|perigee|blueshift)\//.test(f) || f.endsWith('sw.js')), 'nothing of the other games, and not the worker itself');
+  const { current, wanted } = AppSw.check('rpg');
+  assert.strictEqual(current, wanted, 'rpg/sw.js: the file list is out of date: npm run rpg:sw');
 });
 
 test('Industry.create: a recipe with no inputs (a drill) fills its site to the room it has, then waits for a shuttle', () => {

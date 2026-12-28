@@ -6,7 +6,7 @@ Nov 8, 2026
 
 
 ## Context
-You asked what the main game (`index.html` / `src/main.js`) still needs to become an **offline, MMO-like space RPG** in the spirit of **Freelancer** (open space, factions, bases, a job board, a story, buying ships and gear by level), **FF12's gambits** (a party fighting on rules you write) and **Hostile Space** (a top-down space MMO with races, classes, stats, skills, psionic abilities, small-team play, gear to engineer). This note is that review.
+You asked what the main game (`rpg/index.html` / `rpg/src/main.js`) still needs to become an **offline, MMO-like space RPG** in the spirit of **Freelancer** (open space, factions, bases, a job board, a story, buying ships and gear by level), **FF12's gambits** (a party fighting on rules you write) and **Hostile Space** (a top-down space MMO with races, classes, stats, skills, psionic abilities, small-team play, gear to engineer). This note is that review.
 
 The repo holds about 31k lines for the main game.
 
@@ -25,9 +25,9 @@ The repo holds about 31k lines for the main game.
 | MMO loot | Item level, 5 rarities, affixes, a drop table per source, bad-luck protection, drops biased toward your class (`src/rules/loot.js`). This is very close to best practice. |
 | MMO trinity and party | Tank/DPS/Healer with 3 skills each; a squad of up to 3 wingmen (`classes.js`, `abilities.js`, `squad.js`) |
 | FF12 gambits | Rules checked top to bottom, the first one that holds runs, and "not ready" skips to the next rule. Shown as instruction cards (`src/rules/logic.js`). This is a faithful design. |
-| FF12 / ATB combat | An action timeline with telegraphed attacks, a heavy shot cancelled when its shields break, and ships still flying (`src/combat/combat.js`). The research behind it is solid (`notes/combat-research.md`). |
+| FF12 / ATB combat | An action timeline with telegraphed attacks, a heavy shot cancelled when its shields break, and ships still flying (`rpg/src/combat/combat.js`). The research behind it is solid (`notes/combat-research.md`). |
 | Freelancer | Faction territories, jump gates, a job board at every station, reputation that ripples between factions, shipyards at capitals |
-| MMO dungeons | Planet labyrinths with a Warden boss at the end, scaled by level (`src/game/dungeon.js`) |
+| MMO dungeons | Planet labyrinths with a Warden boss at the end, scaled by level (`rpg/src/game/dungeon.js`) |
 
 The core combat loop (fight → loot → gear up → push into harder space) is in place. Most of what's missing is **progression, the feeling of a living world, and story**, not more systems.
 

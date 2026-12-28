@@ -1,4 +1,4 @@
-// Line icons for the UI, drawn like the map and settings buttons' (index.html): a 24 × 24 grid,
+// Line icons for the UI, drawn like the map and settings buttons' (rpg/index.html): a 24 × 24 grid,
 // strokes 1.6 wide in the current text colour, round joins and caps, no fills. Kit.icon
 // (ui/kit.js) draws one wherever an icon slot's code (or name) has a glyph, so a placeholder code
 // ('WPN', 'TRD', ...) becomes its icon by being listed here.

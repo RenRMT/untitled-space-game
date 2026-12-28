@@ -9,8 +9,8 @@ its real counterpart tends to, at sizes a game can use. The code:
 - `src/world/galaxy.js`: where the systems go, what each is made of, the gate links, and the merged
   galaxy object everything else reads,
 - `src/world/deep-space.js`: the deep-space sites and the galaxy-wide fields,
-- `src/ui/map.js`: the galaxy view,
-- `src/rules/knowledge.js`: which systems are charted and which dark sites have been found.
+- `rpg/src/ui/map.js`: the galaxy view,
+- `rpg/src/rules/knowledge.js`: which systems are charted and which dark sites have been found.
 
 To see what a seed gives, run `npm run galaxy -- <seed>`; add `--svg <file>` to draw it.
 

@@ -742,7 +742,7 @@ test('race career: the build reaches the run (dash, drift, walls, hull), and the
 test('race offline: race/sw.js keeps every file the race loads (npm run race:sw), the manifest and its icons among them', () => {
   const files = AppSw.appFiles('race');
   for (const f of ['./', 'manifest.webmanifest', '../src/race/main.js', '../src/ui/kit-lowpoly.css', '../assets/fonts/chakra-petch-latin-500-normal.woff2', '../assets/race-icon-512.png']) assert(files.includes(f), f);
-  assert(!files.some((f) => f.includes('/game/') || f.endsWith('sw.js')), 'nothing of the game, and not the worker itself');
+  assert(!files.some((f) => f.includes('/rpg/') || f.endsWith('sw.js')), 'nothing of the game, and not the worker itself');
   const { current, wanted } = AppSw.check('race');
   assert.strictEqual(current, wanted, 'race/sw.js: the file list is out of date: npm run race:sw');
 });

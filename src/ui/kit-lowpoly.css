@@ -338,7 +338,7 @@
 :root[data-ui="lowpoly"] .ui-instr.else { background: var(--bay); }
 :root[data-ui="lowpoly"] button.ui-instr:hover { filter: brightness(1.12); }
 
-/* ---------- The flight view and the screens (index.html) ---------- */
+/* ---------- The flight view and the screens (rpg/index.html) ---------- */
 
 /* Plain buttons over space: bay plates on a dark lip; a pressed toggle is held down. */
 :root[data-ui="lowpoly"] .btn {
