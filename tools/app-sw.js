@@ -1,9 +1,9 @@
 // An installable page's offline file list: every file <app>/index.html loads (its stylesheets and
 // their fonts, its module and everything that imports, the manifest and its icons), written into
 // <app>/sw.js between its `precache` markers, so the installed page starts without a network. The
-// apps are the main game (the root: `game`, its worker sw.js), the race (race/), the idle game
+// apps are the main game (rpg/), the race (race/), the idle game
 // (idle/), Redshift (sim/), Perigee (perigee/) and Blueshift (blueshift/).
-// `npm run sw`, `npm run race:sw`, `npm run idle:sw`, `npm run sim:sw`, `npm run perigee:sw` or `npm run blueshift:sw` (node tools/app-sw.js <app>) after adding or removing a file
+// `npm run rpg:sw`, `npm run race:sw`, `npm run idle:sw`, `npm run sim:sw`, `npm run perigee:sw` or `npm run blueshift:sw` (node tools/app-sw.js <app>) after adding or removing a file
 // that page loads; the tests fail while a list is out of date (tests/game.js, race.js, idle.js, perigee.js, blueshift.js; tests/sim.js for sim).
 //
 //   appFiles(app) -> ['./', '../src/race/main.js', ...]   paths relative to <app>/, sorted
@@ -17,10 +17,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const APPS = ['game', 'race', 'idle', 'sim', 'perigee', 'blueshift'];
-// Where an app's page and worker are: the main game's at the root, the others' in their folders.
-const dirOf = (app) => (app === 'game' ? ROOT : path.join(ROOT, app));
-const swName = (app) => (app === 'game' ? 'sw.js' : `${app}/sw.js`);
+const APPS = ['rpg', 'race', 'idle', 'sim', 'perigee', 'blueshift'];
+// Where an app's page and worker are.
+const dirOf = (app) => path.join(ROOT, app);
+const swName = (app) => `${app}/sw.js`;
 const MARK = /(\/\/ precache:start\n)[\s\S]*?(\n\/\/ precache:end)/;
 
 // What a file refers to, as paths relative to it: by its kind.

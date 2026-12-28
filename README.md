@@ -9,18 +9,21 @@ no runtime dependencies. It installs as an app and plays offline.
 `notes/game.md` describes every system of the main game: factions, fights, classes and skills,
 the squad and its gambits, loot, dungeons, contracts, the story and what follows it.
 `notes/review.md` is the review behind its current shape, and `notes/roadmap.md` where it is
-heading. Six smaller games share its code and live beside it: the race (`/race/`), the idle
+heading. It lives in `rpg/`; six smaller games live beside it, sharing the code in `src/`: the race (`/race/`), the idle
 game (`/idle/`), the 4X game (`/4x/`), Redshift (`/sim/`), Perigee (`/perigee/`) and
 Blueshift (`/blueshift/`).
 
 ## Running it
 
-The game is ES modules, so it has to be served over http; opening `index.html` as a file won't work.
+The game is ES modules, so it has to be served over http; opening `rpg/index.html` as a file won't work.
 
 ```sh
 npm start                    # serves the folder at http://localhost:8000 (npx serve)
 python3 -m http.server 8000  # or any static file server
 ```
+
+The game is at `/rpg/`. The root page sends old links, and the game installed from the root before it
+moved, on to it (`index.html`; `sw.js` keeps that page for them offline).
 
 URL parameters:
 
@@ -33,8 +36,8 @@ URL parameters:
 | `?perf` | the performance overlay only (P toggles it) |
 | `?style=lowpoly`, `?move=direct`, `?sound=off` | a setting for this visit |
 
-The game installs as an app (`manifest.webmanifest`) and plays offline once opened: `sw.js` keeps a
-copy of every file it loads, its list written by `npm run sw` (`tools/app-sw.js`); run that after
+The game installs as an app (`rpg/manifest.webmanifest`) and plays offline once opened: `rpg/sw.js` keeps a
+copy of every file it loads, its list written by `npm run rpg:sw` (`tools/app-sw.js`); run that after
 adding or removing a file the game loads, as `npm test` fails while the list is out of date.
 
 The race is a second page beside the game: `/race/` (`race/index.html`), a lap race on a generated
@@ -122,27 +125,36 @@ installs as its own app and plays offline (`blueshift/sw.js`, its list written b
 
 ## Code layout
 
-`index.html` loads `src/main.js`. Each layer imports only from the layers below it:
+`src/` holds what the games share, and the code of the race, the idle game, the 4X game, Redshift and
+Perigee. The main game's own code is in `rpg/src/` (Blueshift's in `blueshift/src/`): a module of a layer
+(`flight`, `rules`, `ui`) that only the main game uses is there, one another game uses too is in `src/`, and
+`src/` never imports from `rpg/` (ESLint checks). Paths in comments such as `game/combat.js` or
+`rules/vendor.js` are relative to whichever `src/` holds the file.
+
+`rpg/index.html` loads `rpg/src/main.js`. Each layer imports only from the layers below it:
 
 | Folder | What it holds |
 | --- | --- |
-| `src/main.js` | the entry point: wires up the flight view, generates the galaxy, starts the frame loop |
-| `src/game/` | the flight view, one module per part: shared state, input, docking, mining, the squad, combat (mining sessions run on it too), collisions, consumables used from the HUD (`field.js`), missions, landing on planets and moons (`landing.js`) and what there is to do down there (`surface-run.js`: deposits and what lies about; `dungeon.js`: the labyrinth, its guardians and Warden), HUD, the frame loop |
-| `src/race/` | the race (`race/index.html`), beside `src/game/`: the track (`track.js`), sliding along walls (`contact.js`), the controls, the run and its drawing, the menus (`menu.js`, `menu.css`: the UI kit's classes, linked as CSS); it imports `src/core`, `src/art`, `src/flight` and `src/rules`, never `src/game` or `src/ui` (ESLint checks) |
-| `src/sim/` | Redshift (`sim/index.html`, `notes/sim.md`): its tables (`config.js`), a system from a seed (`world.js`), the rules cycle by cycle (`rules.js`), requests, Drifters, aliens and hazards (`events.js`), the story (`story.js`), people (`people.js`), the map and the hole's effects (`map.js`), sheets and full screens (`sheets.js`, `screens.js`), portraits and thumbnails (`faces.js`), the page (`main.js`, `sim.css`); it imports `src/core`, `src/art`, `src/world` and the UI kit, never `src/game`, `src/flight` or `src/ui` beyond the kit (ESLint checks) |
-| `src/perigee/` | Perigee (`perigee/index.html`, `notes/perigee.md`): its tables (`config.js`), the climb from a seed (`world.js`), the run a fixed step at a time (`run.js`), the career between runs (`career.js`), the view (`draw.js`), the screens (`menu.js`), the page (`main.js`, `perigee.css`); it imports `src/core`, `src/art`, `src/rules` and the UI kit, never `src/game`, `src/flight`, `src/world` or `src/ui` beyond the kit (ESLint checks) |
-| `src/4x/` | the 4X game (`4x/index.html`): the orbit rules (`orbits.js`), the world and its units' orders (`world.js`), the map zoomed from flight to system to galaxy (`view.js`), the ways of giving move orders and of building (`movement.js`, `building.js`, prototypes to compare), the page (`main.js`, `4x.css`); it imports `src/core`, `src/art`, `src/world` and `src/rules`, never `src/game`, `src/flight` or `src/ui` beyond the UI kit (ESLint checks) |
-| `src/ui/` | the DOM panels (station menu, context menu, combat panel, the field bar of consumables, comms, settings, factions), the event log (`messages.js`) and the map, built from the UI kit (`kit.js`, `kit.css`), restyled for each art style (`kit-line.css`, `kit-lowpoly.css`) |
-| `src/story/` | the mission log (`missions.js`), the jobs' machinery (`jobs.js`) and the texts it places: contracts, the story's chapters and the job after it (`job-texts.js`) |
-| `src/combat/` | combat rules: the timeline fights (`combat.js`) and the real-time engine under them (`combat-realtime.js`, which mining uses against passive targets), on a shared core |
-| `src/flight/` | things in space: entity kinds, the scene, flying, interactions, map travel |
+| `rpg/src/main.js` | the entry point: wires up the flight view, generates the galaxy, starts the frame loop |
+| `rpg/src/game/` | the flight view, one module per part: shared state, input, docking, mining, the squad, combat (mining sessions run on it too), collisions, consumables used from the HUD (`field.js`), missions, landing on planets and moons (`landing.js`) and what there is to do down there (`surface-run.js`: deposits and what lies about; `dungeon.js`: the labyrinth, its guardians and Warden), HUD, the frame loop |
+| `src/race/` | the race (`race/index.html`), beside the main game: the track (`track.js`), sliding along walls (`contact.js`), the controls, the run and its drawing, the menus (`menu.js`, `menu.css`: the UI kit's classes, linked as CSS); it imports `src/core`, `src/art`, `src/flight` and `src/rules`, never `rpg/` or `src/ui` (ESLint checks) |
+| `src/sim/` | Redshift (`sim/index.html`, `notes/sim.md`): its tables (`config.js`), a system from a seed (`world.js`), the rules cycle by cycle (`rules.js`), requests, Drifters, aliens and hazards (`events.js`), the story (`story.js`), people (`people.js`), the map and the hole's effects (`map.js`), sheets and full screens (`sheets.js`, `screens.js`), portraits and thumbnails (`faces.js`), the page (`main.js`, `sim.css`); it imports `src/core`, `src/art`, `src/world` and the UI kit, never `rpg/`, `src/flight` or `src/ui` beyond the kit (ESLint checks) |
+| `src/perigee/` | Perigee (`perigee/index.html`, `notes/perigee.md`): its tables (`config.js`), the climb from a seed (`world.js`), the run a fixed step at a time (`run.js`), the career between runs (`career.js`), the view (`draw.js`), the screens (`menu.js`), the page (`main.js`, `perigee.css`); it imports `src/core`, `src/art`, `src/rules` and the UI kit, never `rpg/`, `src/flight`, `src/world` or `src/ui` beyond the kit (ESLint checks) |
+| `src/4x/` | the 4X game (`4x/index.html`): the orbit rules (`orbits.js`), the world and its units' orders (`world.js`), the map zoomed from flight to system to galaxy (`view.js`), the ways of giving move orders and of building (`movement.js`, `building.js`, prototypes to compare), the page (`main.js`, `4x.css`); it imports `src/core`, `src/art`, `src/world` and `src/rules`, never `rpg/`, `src/flight` or `src/ui` beyond the UI kit (ESLint checks) |
+| `rpg/src/ui/` | the DOM panels (station menu, context menu, combat panel, the field bar of consumables, comms, settings, factions), the event log (`messages.js`) and the map, built from the UI kit |
+| `src/ui/` | the UI kit (`kit.js`, `kit.css`), restyled for each art style (`kit-line.css`, `kit-lowpoly.css`), its icons (`glyphs.js`) and DOM helpers (`ui.js`) |
+| `rpg/src/story/` | the mission log (`missions.js`), the jobs' machinery (`jobs.js`) and the texts it places: contracts, the story's chapters and the job after it (`job-texts.js`) |
+| `rpg/src/combat/` | combat rules: the timeline fights (`combat.js`) and the real-time engine under them (`combat-realtime.js`, which mining uses against passive targets), on a shared core |
+| `rpg/src/flight/` | things in space: entity kinds, the scene, deep-space sites, interactions, map travel |
+| `src/flight/` | flying (`flight.js`) and collisions (`collide.js`) |
 | `src/art/` | procedural art in two styles (line, low-poly), crew portraits for every culture (`crew.js`), planet and moon surfaces to land on (`surface.js`: a landing site ringed by cliffs or sea; `surface-globe.js` draws them in chunks built as the ship flies (and, in the prototype, bent over a globe); `tools/surface.html` is the prototype it started from) and the sprite caches |
-| `src/rules/` | items, markets, mining (asteroids, gas pockets and surface deposits), hazards in space and on surfaces (`hazards.js`), ships and equipment, research, the squad and its AI logic, how the factions regard the player, fog of war |
+| `rpg/src/rules/` | mining (asteroids, gas pockets and surface deposits), what outfitters sell, structures that can be destroyed, surveys, how the factions regard the player, fog of war, the pilot's log |
+| `src/rules/` | items, markets, industry, loot, hazards in space and on surfaces (`hazards.js`), ships and equipment, research, levels and classes, the squad and its AI logic |
 | `src/world/` | the factions, galaxy and solar system generation, security levels |
 | `src/core/` | maths, seeded randomness, saved data (and its backup), the screen's pixel ratio, colours and text size, number formats, game events felt as vibration and heard (`feedback.js`, `sound.js`) |
-| `assets/` | the fonts (OFL, served with the game) and the app icons, the game's and the race's (`race-icon*`); `manifest.webmanifest` makes the game installable, `race/manifest.webmanifest` the race |
+| `assets/` | the fonts (OFL, served with the game) and the app icons, the game's and the race's (`race-icon*`); `rpg/manifest.webmanifest` makes the game installable, `race/manifest.webmanifest` the race |
 
-Modules under `src/game/` import each other freely. None of them does anything as it loads beyond
+Modules under `rpg/src/game/` import each other freely. None of them does anything as it loads beyond
 declaring its names: each part's wiring (event listeners, settings, actions, panel hooks) is in its
 `init()`, which `main.js` calls once every module has loaded.
 
@@ -150,18 +162,18 @@ Each file starts with a comment saying what it does and, for modules other parts
 
 ## Adding things
 
-- **A mission:** its data and lines go in `src/story/missions.js`. In `src/game/missions.js` it needs
+- **A mission:** its data and lines go in `rpg/src/story/missions.js`. In `rpg/src/game/missions.js` it needs
   its things in space (the `build*` functions), the progress rules its tick passes to `progress()`
   (a place reached, things gone from the world), and anything else it does (a comms call, an escort).
-- **A kind of thing in space:** an entry in `KINDS` in `src/flight/entities.js` (drawing, picking, label,
+- **A kind of thing in space:** an entry in `KINDS` in `rpg/src/flight/entities.js` (drawing, picking, label,
   minimap mark, context menu) and its art; if it does something, an action added in its part of
-  `src/game/` (see `Interactions` in `src/flight/interactions.js`).
+  `rpg/src/game/` (see `Interactions` in `rpg/src/flight/interactions.js`).
 - **A planet or moon to land on:** every planet and moon type has a surface (`LANDABLE` in
-  `src/game/landing.js`): planets the one `SURFACE_OF` in `src/art/surface.js` names, moons `moon-` and
+  `rpg/src/game/landing.js`): planets the one `SURFACE_OF` in `src/art/surface.js` names, moons `moon-` and
   their type (one per `ArtBodies.MOONS` type), so a new type needs one of those; and what its surface
   does to a ship and holds (`Hazards.surface` in `src/rules/hazards.js`).
-- **A combat mode:** a module with the shape `src/combat/combat-core.js` describes, added to `COMBAT`
-  in `src/game/options.js`.
+- **A combat mode:** a module with the shape `rpg/src/combat/combat-core.js` describes, added to `COMBAT`
+  in `rpg/src/game/options.js`.
 - **A panel or a screen:** build it from the UI kit's components (`Kit` in `src/ui/kit.js`: buttons,
   meters, rows that expand, bottom sheets, the tab bar, folding sections) and its tokens (`src/ui/kit.css`:
   colours, the two fonts, radii, the 44 px touch target). The menus follow the art style: each has
@@ -172,15 +184,15 @@ Each file starts with a comment saying what it does and, for modules other parts
   its culture's look. Icons are line icons by their short code (`src/ui/glyphs.js`: a 24 px grid, 1.6 px
   strokes in the text colour, like the map and settings buttons); a code without one shows as a dashed
   placeholder until it gets one.
-- **A notice:** `notify(text, seconds, { tone, once })` (`src/game/state.js`) adds a line to the event log
-  (`src/ui/messages.js`), which the HUD draws in the top-left corner: the last 5, each for 10 s. Station
+- **A notice:** `notify(text, seconds, { tone, once })` (`rpg/src/game/state.js`) adds a line to the event log
+  (`rpg/src/ui/messages.js`), which the HUD draws in the top-left corner: the last 5, each for 10 s. Station
   buttons don't announce what they did: the screen shows it.
 - **Something the player should feel:** `Feedback.emit(event)` (`src/core/feedback.js`) where it
-  happens; `src/game/options.js` turns events into vibration and sound (each switched off in Settings); a
+  happens; `rpg/src/game/options.js` turns events into vibration and sound (each switched off in Settings); a
   new event needs a voice in `src/core/sound.js` and a pattern in `BUZZ`.
-- **Text on a station screen that explains it:** `explain(key, text)` in `src/ui/station.js`: shown on
+- **Text on a station screen that explains it:** `explain(key, text)` in `rpg/src/ui/station.js`: shown on
   the first three visits, then behind the tab's ⓘ.
-- **A change to what is saved:** a step at the end of `CARGO_MIGRATIONS` in `src/game/cargo-migrations.js`, so
+- **A change to what is saved:** a step at the end of `CARGO_MIGRATIONS` in `rpg/src/game/cargo-migrations.js`, so
   older saves are brought up to date (`Save.migrate`, `src/core/save.js`).
 
 ## Tests and tools
@@ -188,7 +200,7 @@ Each file starts with a comment saying what it does and, for modules other parts
 ```sh
 npm test       # every test: tests/run.js (the rules of each game), the smoke tests (the game played in Node), tests/sim.js
 npm run test:game   # the main game only: tests/game.js, tests/smoke-default.js, tests/smoke.js (also test:race, test:idle, test:4x, test:sim, test:perigee, test:blueshift)
-npm run sw     # sw.js's file list, after adding or removing a file the game loads
+npm run rpg:sw # rpg/sw.js's file list, after adding or removing a file the game loads
 npm run lint   # ESLint (eslint.config.js)
 npm run perf   # tests/perf.js: frame cost in Chromium as a phone would run it (needs Playwright)
 npm run galaxy -- 7   # tools/galaxy.js: what a seed gives: its systems, gates and deep-space sites (--svg file draws it)
@@ -198,7 +210,7 @@ The tests need no dependencies beyond Node 22. The rules are checked in one file
 (`tests/game.js`, `race.js`, `idle.js`, `4x.js`, `perigee.js`, `blueshift.js`, sharing `tests/harness.js`; `tests/run.js` runs all
 six, and `ONLY=text` runs the tests whose names include it). `tests/smoke.js` runs the game in a stand-in
 browser (`tests/browser-stub.js`) and checks it through `G`, the game's state and functions by name,
-which `src/main.js` exports for the tests. CI (`.github/workflows/ci.yml`) runs the lint and each test file side by side.
+which `rpg/src/main.js` exports for the tests. CI (`.github/workflows/ci.yml`) runs the lint and each test file side by side.
 
 Design notes live in `notes/`: `roadmap.md` is where the main game is heading (an offline MMO-like
 space RPG) and what was cut on the way; `hazards.md` was the plan for gathering under hazards (taken

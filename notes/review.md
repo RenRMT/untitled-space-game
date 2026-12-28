@@ -2,7 +2,7 @@
 
 Nov 10, 2026
 
-The main game (`index.html`, `src/main.js`) is meant to be an MMO-like single-player RPG, played on
+The main game (`rpg/index.html`, `rpg/src/main.js`) is meant to be an MMO-like single-player RPG, played on
 a phone held upright, after Freelancer and Hostile Space, with FF12-style gambits. `notes/roadmap.md`
 listed what it needed; nearly all of that is built. This note checks the game as it now plays
 against design practice, and says what changes. The race, idle, 4X and sim games are not touched.
@@ -138,7 +138,7 @@ A second look, at what the first did not cover: the platform, robustness, feel a
 - From `notes/combat-research.md`: holding fire to bank a full gauge.
 - **The pilot's own program**: the ship fighting by gambits like a wingman, switched on from the
   combat bar. It changes how fights feel, so it wants a play session with the above first.
-- **`src/ui/station.js` by tab.** It is one closure of some 1,300 lines whose tabs share about
+- **`rpg/src/ui/station.js` by tab.** It is one closure of some 1,300 lines whose tabs share about
   twenty pieces of state. Splitting it means moving that state into a shared object first: worth
   doing when the file is next reworked, not for its own sake.
 - Escorts and defended stations that can themselves be destroyed, which would make failure

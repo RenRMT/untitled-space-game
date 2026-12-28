@@ -30,7 +30,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const SECONDS = 6;
 
 // Where each scenario puts the ship and how it flies: run in the page with the game's names (G,
-// src/main.js) in scope.
+// rpg/src/main.js) in scope.
 const SCENARIOS = [
   { name: 'nebula (line)', style: 'line', place: 'nebula' },
   { name: 'nebula (lowpoly)', style: 'lowpoly', place: 'nebula' },
@@ -104,11 +104,11 @@ async function run(browser, base, sc) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const cdp = await context.newCDPSession(page);
-  await page.goto(`${base}/?seed=1&fresh&skipintro&style=${sc.style}`);
+  await page.goto(`${base}/rpg/?seed=1&fresh&skipintro&style=${sc.style}`);
   // The game's names in the page (the module the page loaded, imported again), and a way to run a
   // snippet with them in scope, as tests/smoke.js does.
   await page.evaluate(async () => {
-    window.__G = (await import('/src/main.js')).G;
+    window.__G = (await import('/rpg/src/main.js')).G;
     window.__inGame = new Function('__scope', '__src', 'with (__scope) return eval(__src);');
   });
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });

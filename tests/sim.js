@@ -272,7 +272,7 @@ test('events run on the rules without error over a long game', () => {
 test('the installed sim keeps every file it loads (sim/sw.js)', () => {
   const files = AppSw.appFiles('sim');
   for (const f of ['./', 'manifest.webmanifest', '../src/sim/main.js', '../src/sim/sim.css', '../src/ui/kit-lowpoly.css', '../src/art/surface.js', '../assets/sim-icon-512.png']) assert.ok(files.includes(f), f);
-  assert.ok(!files.some((f) => f.includes('/game/') || f.endsWith('sw.js')), 'nothing of the game, and not the worker itself');
+  assert.ok(!files.some((f) => f.includes('/rpg/') || f.endsWith('sw.js')), 'nothing of the game, and not the worker itself');
   const { current, wanted } = AppSw.check('sim');
   assert.strictEqual(current, wanted, 'sim/sw.js: the file list is out of date: npm run sim:sw');
 });

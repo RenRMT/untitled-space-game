@@ -1,4 +1,4 @@
-// Smoke test for the whole game in Node: `node tests/smoke.js`. Starts the game (src/main.js and
+// Smoke test for the whole game in Node: `node tests/smoke.js`. Starts the game (rpg/src/main.js and
 // everything it imports) in a stand-in browser (tests/browser-stub.js), then plays: flying in
 // every art style and both movement modes, docking and trading, mining, finding a derelict,
 // flying into a nebula and to the system's edge, map travel, a fight in each combat mode, the
@@ -16,18 +16,18 @@ import { install } from './browser-stub.js';
 
 // The stand-in browser first: the game's modules use the DOM as they load.
 const browser = install({ width: 1280, height: 800, dpr: 2, search: '?seed=1&pirates' }); // ?pirates: play them though they're off
-const { G } = await import('../src/main.js');
+const { G } = await import('../rpg/src/main.js');
 const { ItemIcons } = await import('../src/art/icons.js');
 const { SYSTEM_CONFIG } = await import('../src/world/system-config.js');
 const { UI } = await import('../src/ui/ui.js');
-const { Messages } = await import('../src/ui/messages.js');
+const { Messages } = await import('../rpg/src/ui/messages.js');
 const { Store } = await import('../src/core/store.js');
 const { Theme } = await import('../src/core/theme.js');
 const { Kit } = await import('../src/ui/kit.js');
-const { JobTexts } = await import('../src/story/job-texts.js');
+const { JobTexts } = await import('../rpg/src/story/job-texts.js');
 const { ArtSurface } = await import('../src/art/surface.js');
 
-// game(src): run a snippet as if inside the game, its names (G, src/main.js) in scope. A sloppy-mode
+// game(src): run a snippet as if inside the game, its names (G, rpg/src/main.js) in scope. A sloppy-mode
 // function, for `with`.
 const scope = Object.assign(Object.create(G), { ItemIcons, SYSTEM_CONFIG, ArtSurface });
 const { ArtBodies, Galaxy } = G; // the tests use them too

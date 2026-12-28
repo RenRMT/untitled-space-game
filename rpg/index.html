@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" data-ui="line">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#05060a">
+<title>Untitled Space Game</title>
+<!-- Installable as a home-screen app: full screen, and its saved data is no longer cleared after a
+     week away (Safari clears a site's storage after seven days without a visit). -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Space Game">
+<!-- The fonts, served with the game (assets/fonts, declared in the kit stylesheets): the Line style's
+     B612 and B612 Mono first, as the default style's. -->
+<link rel="preload" href="../assets/fonts/b612-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/b612-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<!-- The UI kit: colour tokens, type and the components every panel is built from (src/ui/kit.js). -->
+<link href="../src/ui/kit.css" rel="stylesheet">
+<!-- Each art style's UI kit, over the base one: html[data-ui] follows the art style (game/options.js). -->
+<link href="../src/ui/kit-line.css" rel="stylesheet">
+<link href="../src/ui/kit-lowpoly.css" rel="stylesheet">
+<!-- The game's own screens, over the kits. -->
+<link href="src/ui/game.css" rel="stylesheet">
+</head>
+<body>
+<canvas id="game"></canvas>
+<button id="factions-btn" class="btn icon-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Factions" title="Factions (R)">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M8.5 9.5l3.5 2.5 3.5-2.5M8.5 13.5l3.5 2.5 3.5-2.5"/></svg>
+</button>
+<button id="map-btn" class="btn icon-btn" type="button" aria-expanded="false" aria-label="Map" title="Map (M)">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>
+</button>
+<button id="settings-btn" class="btn icon-btn" type="button" aria-haspopup="dialog" aria-label="Settings" title="Settings">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.9 10.2L20.5 10.5L20.5 13.5L17.9 13.8L17.5 14.9L19.0 17.0L17.0 19.0L14.9 17.5L13.8 17.9L13.5 20.5L10.5 20.5L10.2 17.9L9.1 17.5L7.0 19.0L5.0 17.0L6.5 14.9L6.1 13.8L3.5 13.5L3.5 10.5L6.1 10.2L6.5 9.1L5.0 7.0L7.0 5.0L9.1 6.5L10.2 6.1L10.5 3.5L13.5 3.5L13.8 6.1L14.9 6.5L17.0 5.0L19.0 7.0L17.5 9.1z"/><circle cx="12" cy="12" r="2.8"/></svg>
+</button>
+<div id="context" role="region" aria-label="Selected object" hidden>
+  <div class="cx-info" aria-live="polite">
+    <div class="cx-head">
+      <span class="cx-title"></span>
+      <span class="cx-tag" hidden></span>
+      <button class="cx-close" type="button" aria-label="Close" title="Close (Esc)">×</button>
+    </div>
+    <div class="cx-sub"></div>
+    <div class="cx-detail" hidden></div>
+    <div class="cx-state" hidden></div>
+  </div>
+  <div class="cx-actions" role="group" aria-label="Actions"></div>
+</div>
+<div id="combat" class="panel" role="toolbar" aria-label="Combat skills" hidden>
+  <div class="cb-party" aria-label="Your side"></div>
+  <div class="cb-abil" role="group" aria-label="Skills and kit"></div>
+</div>
+
+<div id="field" role="toolbar" aria-label="Consumables" hidden></div>
+<div id="comms" role="region" aria-label="Comms" aria-live="polite" hidden></div>
+<!-- Back from another app mid-fight: paused until tapped (game/loop.js). -->
+<button id="resume" type="button" hidden><span class="t">Paused</span><span class="s">Tap to resume the fight</span></button>
+<div id="crash" role="alertdialog" aria-modal="true" aria-labelledby="crash-title" hidden>
+  <span class="t" id="crash-title">Something broke</span>
+  <span class="s">The game has stopped. Your progress up to the last save is kept.</span>
+  <code class="m"></code>
+  <span class="row"><button class="btn reload" type="button">Reload</button><button class="btn export" type="button">Export save</button></span>
+</div>
+
+<div id="station" class="ui" role="dialog" aria-modal="true" aria-labelledby="st-name" hidden>
+  <header class="st-head">
+    <span class="culture" aria-hidden="true"></span>
+    <div class="id"><span id="st-name"></span><span id="st-sub"></span></div>
+    <span class="st-credits" role="img" aria-label="Credits"><i aria-hidden="true"></i><span id="st-credits"></span></span>
+  </header>
+  <main id="st-body" role="tabpanel"></main>
+  <p id="st-note" role="status" hidden></p>
+  <nav class="ui-nav st-nav">
+    <div class="ui-tabs" role="tablist" aria-label="Station services">
+      <button class="ui-tab" type="button" role="tab" data-tab="missions">Missions</button>
+      <button class="ui-tab" type="button" role="tab" data-tab="ship">Ship</button>
+      <button class="ui-tab" type="button" role="tab" data-tab="outfitter">Outfitter</button>
+      <button class="ui-tab" type="button" role="tab" data-tab="trade">Trade</button>
+    </div>
+    <button id="st-launch" class="ui-btn primary lg" type="button">Launch</button>
+  </nav>
+  <!-- Sheets (a slot's equipment, a mission) slide up over the screen here (ui/kit.js). -->
+  <div id="st-layer" class="ui-layer" hidden></div>
+</div>
+
+<div id="factions" role="dialog" aria-modal="true" aria-labelledby="factions-title" hidden>
+  <div class="set-panel">
+    <header class="set-head">
+      <span id="factions-title">Factions</span>
+      <button class="set-info" type="button" aria-expanded="false" aria-label="Explain" title="Explain">ⓘ</button>
+      <button class="set-close" type="button" aria-label="Close factions" title="Close (Esc)">×</button>
+    </header>
+    <div class="fac-body"></div>
+  </div>
+</div>
+<div id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+  <div class="set-panel">
+    <header class="set-head">
+      <span id="settings-title">Settings</span>
+      <button class="set-info" type="button" aria-expanded="false" aria-label="Explain" title="Explain">ⓘ</button>
+      <button class="set-close" type="button" aria-label="Close settings" title="Close (Esc)">×</button>
+    </header>
+    <div class="set-body"></div>
+  </div>
+</div>
+
+<div id="map-overlay" hidden>
+  <canvas id="map-canvas"></canvas>
+  <div class="bar top">
+    <span id="map-title">SYSTEM</span>
+  </div>
+  <div class="bar bottom">
+    <div id="map-view" class="seg" role="radiogroup" aria-label="Map view">
+      <button id="map-view-local" class="btn" type="button" role="radio" aria-checked="true" title="This system (L)">Local</button>
+      <button id="map-view-galaxy" class="btn" type="button" role="radio" aria-checked="false" title="Every system charted, and the gates between them (G)">Galaxy</button>
+    </div>
+    <button id="map-reset" class="btn" type="button">Reset view</button>
+    <button id="map-erase" class="btn" type="button" title="Remove your marker" hidden>Erase marker</button>
+    <button id="map-contacts" class="btn" type="button" aria-pressed="false" title="Testing: show every deep-space contact" hidden>Contacts</button>
+    <span class="spacer"></span>
+    <button id="map-fast" class="btn" type="button" aria-pressed="false" title="Fast-forward the trip" hidden>×4</button>
+    <button id="map-stop" class="btn" type="button" title="Drop out of cruise here" hidden>Stop</button>
+  </div>
+  <div id="map-prompt" hidden>
+    <span id="map-prompt-text"></span>
+    <div class="actions">
+      <button id="map-ignore" class="btn" type="button">Ignore</button>
+      <button id="map-investigate" class="btn" type="button">Investigate</button>
+    </div>
+  </div>
+</div>
+
+<!-- The game is ES modules: src/main.js imports the rest (layer by layer: core, world, rules, art,
+     flight, combat, story, ui). Modules need the page served over http, not opened as a file. -->
+<script type="module" src="src/main.js"></script>
+<script>
+  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+</body>
+</html>

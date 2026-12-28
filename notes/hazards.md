@@ -28,7 +28,7 @@ What was decided:
 
 The showcase system (`src/world/galaxy.js`) already has what this needs: every planet and moon
 type, all of which can be landed on, one asteroid field and one nebula, one station of each type
-plus the waystation HD-1863, and a gate switched on and off by `gatesOnline()` (`src/game/cargo.js`).
+plus the waystation HD-1863, and a gate switched on and off by `gatesOnline()` (`rpg/src/game/cargo.js`).
 
 ## Phase 1, as built
 
@@ -464,7 +464,7 @@ and the seconds left; fuel is a budget, so what it buys; hull and shield are buf
 
 ## 1. Extraction: real-time combat pointed at rocks
 
-The real-time mode (`src/combat/combat-realtime.js` on `src/combat/combat-core.js`) already does
+The real-time mode (`rpg/src/combat/combat-realtime.js` on `rpg/src/combat/combat-core.js`) already does
 most of this. It changes from "ship against ships" to "ship and drones against rocks":
 
 - **Targets** are asteroids and gas pockets, made with `CombatCore.combatant`:
@@ -669,7 +669,7 @@ The logic barely changes, because mining is now "attack":
 - **`src/game/hazards.js`:** each frame, applies exposure and collisions to the meters (scaled down
   by fitted gear), raises warnings (`notify`, `Feedback.emit`) and disables the ship when a meter
   runs out. It also carries the ship-loss and tow code.
-- **`src/game/combat.js` becomes `src/game/extraction.js`:** sessions against rocks, events into
+- **`rpg/src/game/combat.js` becomes `rpg/src/game/extraction.js`:** sessions against rocks, events into
   effects, loot. Engaging, ambushes, aggro, foe markers and fleeing are removed.
 - **Rules:**
   - `rules/loadout.js`: weapon lines become tool lines (factor per material), plus the siphon line.
@@ -680,7 +680,7 @@ The logic barely changes, because mining is now "attack":
 - **HUD:** five compact meters in `game/hud.js` and the surface HUD, plus the flare and sunrise
   countdowns.
 - **Removed:**
-  - `src/combat/combat.js` (rounds) and the Combat setting;
+  - `rpg/src/combat/combat.js` (rounds) and the Combat setting;
   - pirates and ambushes (`world/security.js`, packs in `world/solar-system.js`);
   - schematics from pirates, enemy AI in `combat-realtime.js`, and `rules/reputation.js` pirate
     passage.
