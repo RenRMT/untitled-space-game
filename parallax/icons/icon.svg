@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Parallax's app icon (../manifest.webmanifest): two ships, their lines of sight crossing on a star. Kept
+       inside the middle 80% so it can be masked to any shape. The PNGs are rendered from it. -->
+  <rect width="512" height="512" fill="#05060a"/>
+  <g fill="none" stroke="#1d3b4a" stroke-width="4"><circle cx="256" cy="196" r="150"/><circle cx="256" cy="196" r="220"/></g>
+  <path d="M136 380L256 196L376 380Z" fill="#7df9ff" opacity=".09"/>
+  <g stroke="#7df9ff" stroke-width="9" stroke-linecap="round" stroke-dasharray="2 20"><path d="M148 362L236 226"/><path d="M364 362L276 226"/></g>
+  <g fill="#05060a" stroke="#ffcf5a" stroke-width="9" stroke-linejoin="round"><path d="M256 122L272 180L330 196L272 212L256 270L240 212L182 196L240 180Z"/></g>
+  <g fill="#05060a" stroke="#dff6ff" stroke-width="9" stroke-linejoin="round"><path d="M164 338L148 412L126 390L96 388Z"/><path d="M348 338L364 412L386 390L416 388Z"/></g>
+</svg>

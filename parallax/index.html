@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" data-ui="line">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#05060a">
+  <title>Parallax</title>
+  <!-- Parallax (README.md here): chart a dark galaxy with a small fleet, from two sides at once. In the game's
+       UI kit, Line style. It installs as its own app (manifest.webmanifest) and plays offline once opened
+       (sw.js, its list written by `npm run parallax:sw`). -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Parallax">
+  <link rel="stylesheet" href="../src/ui/kit.css">
+  <link rel="stylesheet" href="../src/ui/kit-line.css">
+  <link rel="stylesheet" href="src/parallax.css">
+</head>
+<body>
+  <canvas id="view" aria-label="The chart"></canvas>
+  <!-- Top: data, how much of the galaxy has been seen, the pace and the menu; then the goal. -->
+  <header id="head" class="ui px-head" hidden>
+    <div class="row">
+      <span class="px-data num" title="Data"><i aria-hidden="true"></i><span id="data">0</span></span>
+      <span class="px-seen"><b id="seen" class="num">0%</b> seen</span>
+      <button id="pace" class="px-pace num" type="button" aria-label="Pace">1×</button>
+      <button id="menu" class="ui-iconbtn" type="button" aria-label="Settings"><i class="px-bars" aria-hidden="true"></i></button>
+    </div>
+    <button id="goal" class="px-goalbar" type="button"></button>
+  </header>
+  <div id="calls" class="ui px-calls" role="status" aria-live="polite"></div>
+  <!-- Bottom, in a thumb's reach: what is chosen and what can be done with it, the fleet, the sheets. -->
+  <footer id="foot" class="ui px-foot" hidden>
+    <div id="card" class="px-card" hidden></div>
+    <div id="fleet" class="px-fleet" role="group" aria-label="The fleet"></div>
+    <nav class="px-nav">
+      <button id="nav-atlas" type="button">Atlas</button>
+      <button id="nav-yard" type="button">Yard</button>
+      <button id="nav-log" type="button">Log</button>
+      <button id="nav-view" type="button">Galaxy</button>
+    </nav>
+  </footer>
+  <div id="title" class="ui px-title" hidden></div>
+  <script type="module" src="src/main.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  </script>
+</body>
+</html>

@@ -6,7 +6,7 @@ import globals from 'globals';
 export default [
   js.configs.recommended,
   {
-    files: ['src/**/*.js', 'rpg/src/**/*.js', 'blueshift/src/**/*.js'],
+    files: ['src/**/*.js', 'rpg/src/**/*.js', 'blueshift/src/**/*.js', 'parallax/src/**/*.js'],
     languageOptions: { ecmaVersion: 2023, sourceType: 'module', globals: globals.browser },
     rules: {
       'no-shadow': ['error', { builtinGlobals: false }],
@@ -56,9 +56,15 @@ export default [
     rules: { 'no-restricted-imports': ['error', { patterns: [{ group: ['**/rpg/**', '**/flight/*', '**/world/*', '**/ui/*', '!**/ui/kit.js', '!**/ui/ui.js', '!**/ui/glyphs.js'], message: 'blueshift imports src/core, art, rules and the UI kit only (blueshift/README.md).' }] }] },
   },
   {
-    // The service workers (the site root's, the main game's, the race's, the idle game's, Redshift's, Perigee's, Blueshift's): a worker's
+    // Parallax (parallax/, its code in parallax/src/) is built on the shared layers too: core, art, world
+    // and rules, and the game's UI kit, never the main game's own state, flight or panels.
+    files: ['parallax/src/**/*.js'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [{ group: ['**/rpg/**', '**/flight/*', '**/ui/*', '!**/ui/kit.js', '!**/ui/ui.js', '!**/ui/glyphs.js'], message: 'parallax imports src/core, art, world, rules and the UI kit only (parallax/README.md).' }] }] },
+  },
+  {
+    // The service workers (the site root's, the main game's, the race's, the idle game's, Redshift's, Perigee's, Blueshift's, Parallax's): a worker's
     // globals, not a page's.
-    files: ['sw.js', 'rpg/sw.js', 'race/sw.js', 'idle/sw.js', 'sim/sw.js', 'perigee/sw.js', 'blueshift/sw.js'],
+    files: ['sw.js', 'rpg/sw.js', 'race/sw.js', 'idle/sw.js', 'sim/sw.js', 'perigee/sw.js', 'blueshift/sw.js', 'parallax/sw.js'],
     languageOptions: { ecmaVersion: 2023, sourceType: 'script', globals: globals.serviceworker },
   },
   {

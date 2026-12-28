@@ -9,9 +9,9 @@ no runtime dependencies. It installs as an app and plays offline.
 `notes/game.md` describes every system of the main game: factions, fights, classes and skills,
 the squad and its gambits, loot, dungeons, contracts, the story and what follows it.
 `notes/review.md` is the review behind its current shape, and `notes/roadmap.md` where it is
-heading. It lives in `rpg/`; six smaller games live beside it, sharing the code in `src/`: the race (`/race/`), the idle
-game (`/idle/`), the 4X game (`/4x/`), Redshift (`/sim/`), Perigee (`/perigee/`) and
-Blueshift (`/blueshift/`).
+heading. It lives in `rpg/`; seven smaller games live beside it, sharing the code in `src/`: the race (`/race/`), the idle
+game (`/idle/`), the 4X game (`/4x/`), Redshift (`/sim/`), Perigee (`/perigee/`),
+Blueshift (`/blueshift/`) and Parallax (`/parallax/`).
 
 ## Running it
 
@@ -123,10 +123,16 @@ anywhere to fly, the guns fire by themselves, near misses charge a Nova that cle
 sectors, each with a culture's ships and a boss, come round again harder. Scrap buys upgrades that last. It
 installs as its own app and plays offline (`blueshift/sw.js`, its list written by `npm run blueshift:sw`).
 
+Parallax is an eighth page, `/parallax/`, all in its own folder too (`parallax/`, its `README.md` says how it
+plays, what is where and how to tune it): a slow game of charting a dark galaxy with a small fleet, in the
+Line style. Things are surveyed by looking at them from two sides at once, ships live by the light of beacons
+and stations, and space itself (black holes, pulsars, flares, dust) is all there is against them. It installs
+as its own app and plays offline (`parallax/sw.js`, its list written by `npm run parallax:sw`).
+
 ## Code layout
 
 `src/` holds what the games share, and the code of the race, the idle game, the 4X game, Redshift and
-Perigee. The main game's own code is in `rpg/src/` (Blueshift's in `blueshift/src/`): a module of a layer
+Perigee. The main game's own code is in `rpg/src/` (Blueshift's in `blueshift/src/`, Parallax's in `parallax/src/`): a module of a layer
 (`flight`, `rules`, `ui`) that only the main game uses is there, one another game uses too is in `src/`, and
 `src/` never imports from `rpg/` (ESLint checks). Paths in comments such as `game/combat.js` or
 `rules/vendor.js` are relative to whichever `src/` holds the file.
@@ -199,7 +205,7 @@ Each file starts with a comment saying what it does and, for modules other parts
 
 ```sh
 npm test       # every test: tests/run.js (the rules of each game), the smoke tests (the game played in Node), tests/sim.js
-npm run test:game   # the main game only: tests/game.js, tests/smoke-default.js, tests/smoke.js (also test:race, test:idle, test:4x, test:sim, test:perigee, test:blueshift)
+npm run test:game   # the main game only: tests/game.js, tests/smoke-default.js, tests/smoke.js (also test:race, test:idle, test:4x, test:sim, test:perigee, test:blueshift, test:parallax)
 npm run rpg:sw # rpg/sw.js's file list, after adding or removing a file the game loads
 npm run lint   # ESLint (eslint.config.js)
 npm run perf   # tests/perf.js: frame cost in Chromium as a phone would run it (needs Playwright)
@@ -207,8 +213,8 @@ npm run galaxy -- 7   # tools/galaxy.js: what a seed gives: its systems, gates a
 ```
 
 The tests need no dependencies beyond Node 22. The rules are checked in one file a game
-(`tests/game.js`, `race.js`, `idle.js`, `4x.js`, `perigee.js`, `blueshift.js`, sharing `tests/harness.js`; `tests/run.js` runs all
-six, and `ONLY=text` runs the tests whose names include it). `tests/smoke.js` runs the game in a stand-in
+(`tests/game.js`, `race.js`, `idle.js`, `4x.js`, `perigee.js`, `blueshift.js`, `parallax.js`, sharing `tests/harness.js`; `tests/run.js` runs all
+seven, and `ONLY=text` runs the tests whose names include it). `tests/smoke.js` runs the game in a stand-in
 browser (`tests/browser-stub.js`) and checks it through `G`, the game's state and functions by name,
 which `rpg/src/main.js` exports for the tests. CI (`.github/workflows/ci.yml`) runs the lint and each test file side by side.
 
