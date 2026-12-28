@@ -22,8 +22,9 @@ npm start                    # serves the folder at http://localhost:8000 (npx s
 python3 -m http.server 8000  # or any static file server
 ```
 
-The game is at `/rpg/`. The root page sends old links, and the game installed from the root before it
-moved, on to it (`index.html`; `sw.js` keeps that page for them offline).
+The game is at `/rpg/`. The root page (`index.html`) lists every game; a new one gets an
+entry there. Links to the root with parameters, and the game installed from the root before it moved, still go
+on to `/rpg/` (`sw.js` keeps that page for them offline).
 
 URL parameters:
 

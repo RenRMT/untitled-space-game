@@ -1,7 +1,7 @@
 // The site root's service worker, for browsers that installed the main game here before it moved to
 // rpg/ (which has its own worker, rpg/sw.js). Nothing registers it any more; those browsers update to
-// it by themselves. It keeps only the root page, which goes on to rpg/, so a game installed from the
-// root still starts offline, and drops the copies of the game's files it used to keep.
+// it by themselves. It keeps only the root page (the list of games), which sends an installed game
+// on to rpg/, so one installed from the root still starts offline, and drops the copies of the game's files it used to keep.
 
 const CACHE = 'space-game';
 const SCOPE = new URL('./', self.location).href;
